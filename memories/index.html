@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Memories of 2026</title>
 <meta name="claude:search" content="사진을 고르면 오래된 스테인리스 포토부스 기계의 고무 롤러에서 흑백 네컷 사진(photo strip)이 내려와 받침 통에 떨어지는 전체 화면 앱. 금속 명판 문구, 사진 색, 벽 색을 바꾸고, 스틸 롤러와 레드 부스 두 가지 기계 중에 고르고 세로 영상이나 이미지로 저장한다. 빈티지 photo booth, 인생네컷, 연말 추억 영상.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d0f07">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700&family=Caveat+Brush&family=Gaegu:wght@400&family=Just+Me+Again+Down+Here&family=Jost:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0d0705;--chalk:#f3ebdc;--line:#f3ebdc3d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:manipulation;overscroll-behavior:none}
 body{text-transform:uppercase;background:var(--bg);color:var(--chalk);font:400 25px/1.1 "Just Me Again Down Here",Gaegu,"Gothic A1",cursive;letter-spacing:.03em;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main{position:fixed;inset:0}
@@ -66,7 +66,7 @@ dialog h2{font-weight:400;font-size:36px;margin:0 0 10px}
   <div class="f">Color<div class="s" id="tone"></div></div>
   <div class="f">Paper<div class="s" id="sheet"></div></div>
   <div class="f">Wall<div class="s" id="wall"></div></div>
-  <button class="go" id="done">Done</button></dialog>
+  <button class="go" id="done">Done</button><button id="fresh" type="button" style="width:100%;opacity:.7;font-size:21px">Start over</button></dialog>
 <dialog id="res" aria-label="Save"><h2 id="rt">Save</h2><p id="tip">Video is reels size, 1080 x 1920</p>
   <video id="clip" playsinline loop muted controls hidden></video><img id="still" alt="Your picture" hidden>
   <button class="go" id="mv">Make video</button><button class="go" id="dn" hidden>Save it</button>
@@ -90,7 +90,7 @@ const get=u=>new Promise((r,n)=>{const m=new Image;m.onload=()=>r(m);m.onerror=n
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let soft,plates={},wimg={},back,raw,strip,flat,PH=1190;
 /* 벽: [이름, 사진, 입힐 색, 어둡기]. 기계는 벽보다 작게 (Z배) */
-const WALL={wood:['Walnut','wood',null,1],green:['Green','glaze',null,1],yellow:['Yellow','tile',null,.94]},Z=.78,FW=2048,FH=2996,MX=(FW-W)/2,MY=(FH-H)/2;
+const WALL={wood:['Walnut','wood',null,1],green:['Green','glaze',null,1],yellow:['Yellow','tile',null,.94]},Z=.66,FW=2048,FH=2996,MX=(FW-W)/2,MY=(FH-H)/2;
 /* 벽은 금속 판 바깥쪽만 색을 입혀요. 나뭇결은 남아요 */
 function setBack(){const m=M(),[,src,c,dim]=WALL[S.wall];raw=mk(FW,FH);const d=raw.getContext('2d');d.drawImage(wimg[src],0,0,FW,FH);
  if(c){d.globalCompositeOperation='color';d.fillStyle=c;d.fillRect(0,0,FW,FH)}d.globalCompositeOperation='multiply';const g=Math.round(dim*255);d.fillStyle=`rgb(${g},${g},${g})`;d.fillRect(0,0,FW,FH);d.globalCompositeOperation='source-over';
@@ -111,7 +111,7 @@ function label(d,m){if(m.own)return;const[x,y,w,h]=m.plate,W0=$('t3').value.trim
 function tone(c){const d=c.getContext('2d'),m=d.getImageData(0,0,c.width,c.height),a=m.data,R=rnd(9);for(let i=0;i<a.length;i+=4){let r=a[i],g=a[i+1],b=a[i+2];const n=(R()-.5)*(S.tone=='bw'?20:10);if(S.tone=='bw'){let v=(r*.34+g*.56+b*.1)/255;v=Math.pow(v,.86);v=v+.5*(v-.46)*(1-Math.abs(v-.5)*1.1);v=Math.max(0,Math.min(1,v))*230+15;r=v+3;g=v;b=v-4}else if(S.tone=='warm'){r=r*.93+20;g=g*.88+14;b=b*.72+18}a[i]=r+n;a[i+1]=g+n;a[i+2]=b+n}d.putImageData(m,0,0);return c}
 const cover=(d,im,x,y,w,h)=>{const k=Math.max(w/im.width,h/im.height),a=w/k,b=h/k;d.drawImage(im,(im.width-a)/2,(im.height-b)*.36,a,b,x,y,w,h)};
 function paper(d,w,h){const R=rnd(5);if(S.sheet=='black'){d.fillStyle='#0d0b0a';d.fillRect(0,0,w,h);for(let i=0;i<3000;i++){d.fillStyle='#ffffff08';d.fillRect(R()*w,R()*h,2,2)}return}d.fillStyle='#fbf8f1';d.fillRect(0,0,w,h);for(let i=0;i<5000;i++){d.fillStyle=R()<.5?'#ffffff40':'#8a7a6012';d.fillRect(R()*w,R()*h,2,2)}}
-function setStrip(){const k=2;let c;
+function setStrip(){keep();const k=2;let c;
  if(S.whole){const h=Math.min(1190,PW*S.whole.height/S.whole.width);PH=h;const pw=PW*h/(PW*S.whole.height/S.whole.width);c=mk(Math.round(pw*k),Math.round(h*k));c.getContext('2d').drawImage(S.whole,0,0,c.width,c.height);if(S.tone!='color')tone(c)}
  else{const L=LAY[S.lay],w=L.w*k;PH=L.h;c=mk(w,PH*k);const d=c.getContext('2d');paper(d,c.width,c.height);const B=S.sheet=='black',rows=L.n/L.c,top=(L.c>1?L.m:9)*k,g=L.g*k,iw=(w-(L.m+L.r)*k-(L.c-1)*g)/L.c,ih=(PH*k-top-FB(L)*k-(rows-1)*g)/rows,R=rnd(17);for(let i=0;i<L.n;i++){const p=mk(Math.round(iw),Math.round(ih));cover(p.getContext('2d'),S.shots[i%S.shots.length],0,0,p.width,p.height);if(S.tone!='color')tone(p);const x=L.m*k+i%L.c*(iw+g),y=top+Math.floor(i/L.c)*(ih+g);d.drawImage(p,x,y,iw,ih);
   /* 약품 자국 같은 가장자리 */
@@ -142,13 +142,13 @@ function setNote(){const T=$('t2').value.trim();note=null;if(!T)return;const w=T
 function pin(d,t){if(!note)return;const wide=strip.width>800,C=S.whole?4:S.lay=='s4'?4:3,u=(t-(.5+.86*C+(wide?1.05:.95)))/.22;if(u<=0)return;const e=Math.min(1,u),k=1.35-.35*(1-(1-e)**3),[x,y]=S.mach=='red'?(wide?[430,905]:[330,760]):(wide?[400,800]:[232,640]);d.save();d.globalAlpha=Math.min(1,e*1.6);d.translate(x,y);d.rotate(-.075);d.scale(k*.86,k*.86);d.drawImage(note,-280,-170,560,340);d.restore()}
 const cvs=$('cv');let room,rc={x:0,y:0,k:1};
 function light(d,w,h,x,y,r){const g=d.createRadialGradient(x,y,r*.16,x,y,r);g.addColorStop(0,'#0000');g.addColorStop(.42,'rgba(8,5,3,.12)');g.addColorStop(.75,'rgba(6,3,2,.46)');g.addColorStop(1,'rgba(4,2,1,.80)');d.fillStyle=g;d.fillRect(0,0,w,h)}
-function setRoom(){if(!back)return;const D=Math.min(2,devicePixelRatio||1),vw=innerWidth,vh=innerHeight,foot=118;cvs.width=vw*D;cvs.height=vh*D;const fw=Math.min(vw,(vh-foot)*W/H*1.06),k=fw*D/W*Z,fh=Math.round(FH*k),x=Math.round((cvs.width-FW*k)/2),y=Math.round((vh-foot*.92)*D/2-FH*k/2);rc={x:x+MX*k,y:y+MY*k,k};room=mk(cvs.width,cvs.height);const d=room.getContext('2d'),b=300,p=Math.max(2,Math.round(b*k)),r=mk(cvs.width,fh),e=r.getContext('2d');
+function setRoom(){if(!back)return;const D=Math.min(2,devicePixelRatio||1),vw=innerWidth,vh=innerHeight,foot=118;cvs.width=vw*D;cvs.height=vh*D;const fw=Math.min(vw,(vh-foot)*W/H*1.253),k=fw*D/W*Z,fh=Math.round(FH*k),x=Math.round((cvs.width-FW*k)/2),y=Math.round((vh-foot*.92)*D/2-FH*k/2);rc={x:x+MX*k,y:y+MY*k,k};room=mk(cvs.width,cvs.height);const d=room.getContext('2d'),b=300,p=Math.max(2,Math.round(b*k)),r=mk(cvs.width,fh),e=r.getContext('2d');
  e.drawImage(raw,x,0,FW*k,fh);const flip=(c,im,sx,sy,sw,sh,dx,dy,dw,dh,fx,fy)=>{c.save();c.translate(fx?dx+dw:dx,fy?dy+dh:dy);c.scale(fx?-1:1,fy?-1:1);c.drawImage(im,sx,sy,sw,sh,0,0,dw,dh);c.restore()};
  for(let i=0;x-i*p>0;i++)flip(e,raw,0,0,b,FH,x-(i+1)*p,0,p+1,fh,i%2==0,0);for(let i=0;x+FW*k+i*p<cvs.width;i++)flip(e,raw,FW-b,0,b,FH,x+FW*k+i*p-1,0,p+1,fh,i%2==0,0);
  d.drawImage(r,0,y);const n=Math.max(4,Math.round(300*k));for(let i=0;y-i*n>0;i++)flip(d,r,0,0,r.width,n,0,y-(i+1)*n,r.width,n,0,i%2==0);for(let i=0;y+fh+i*n<cvs.height;i++)flip(d,r,0,r.height-n,r.width,n,0,y+fh+i*n,r.width,n,0,i%2==0);
  light(d,cvs.width,cvs.height,cvs.width/2,rc.y+H*k*.44,Math.max(H*k*1.02,Math.min(cvs.width,H*k*2.6)*.74))}
 function live(t){if(!room)return;lc.setTransform(1,0,0,1,0,0);lc.drawImage(room,0,0);lc.setTransform(rc.k,0,0,rc.k,rc.x,rc.y);draw(lc,t,1)}
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{setRoom();still()},120)});
+let rz,vsz='';const fit=()=>{const z=innerWidth+'x'+innerHeight;if(z==vsz||document.querySelector('dialog[open]'))return;vsz=z;setRoom();still()},refit=()=>{clearTimeout(rz);rz=setTimeout(fit,120)};addEventListener('resize',refit);addEventListener('pageshow',refit);visualViewport?.addEventListener('resize',refit);document.addEventListener('close',refit,true);for(const m of[300,900,2000])setTimeout(refit,m);
 /* 고무 롤러: 음영은 고정, 표면 무늬만 돌아요 */
 let rolImg,rolTex;const RL={x:257,w:566,r:56,y:585};
 function rolSkin(){const c=mk(RL.w,Math.round(RL.r*Math.PI*2)),d=c.getContext('2d'),R=rnd(41),h=c.height;for(let i=0;i<5200;i++){d.fillStyle=R()<.5?'rgba(255,244,228,.05)':'rgba(0,0,0,.10)';const y=R()*h;d.fillRect(R()*RL.w,y,2+R()*3,2+R()*2)}
@@ -193,8 +193,8 @@ $('start').onclick=async()=>{const id=++rid,v=$('cam'),n=LAY[S.lay].n,A=ar();loc
 /* 카메라가 막힌 곳: 폰 기본 카메라로 한 장씩 */
 $('cap').onchange=async e=>{const f=e.target.files[0];e.target.value='';const m=f&&await open(f);if(!m)return;one.push(m);const n=LAY[S.lay].n;if(one.length<n){$('amsg').textContent=`${one.length} done, ${n-one.length} to go`;return}S.shots=one;one=[];S.own=true;S.whole=null;$('ask').close();setStrip();play()};
 $('cv').onclick=play;
-function walls(){seg('wall',Object.fromEntries(['wood','green','yellow'].map(k=>[k,WALL[k][0]])),'wall',()=>setBack())}
-$('mach').onclick=()=>{const k=['wood','green','yellow'];S.wall=k[(k.indexOf(S.wall)+1)%k.length];walls();setBack();still();say(WALL[S.wall][0],1500)};
+function walls(){seg('wall',Object.fromEntries(['wood','green','yellow'].map(k=>[k,WALL[k][0]])),'wall',()=>{setBack();keep()})}
+$('mach').onclick=()=>{const k=['wood','green','yellow'];S.wall=k[(k.indexOf(S.wall)+1)%k.length];walls();setBack();still();keep();say(WALL[S.wall][0],1500)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)load(e.dataTransfer.files)});
 function slots(){$('slots').innerHTML='';for(let i=0;i<LAY[S.lay].n;i++){const l=document.createElement('label'),c=mk(160,160),n=document.createElement('input');l.className='b';cover(c.getContext('2d'),S.shots[i%S.shots.length],0,0,160,160);n.type='file';n.accept='image/*';n.setAttribute('aria-label',`Swap photo ${i+1}`);n.onchange=async()=>{const f=n.files[0],m=f&&await open(f);if(!m)return;S.shots=[0,1,2,3].map(j=>j==i?m:S.shots[j%S.shots.length]);S.own=true;S.whole=null;setStrip();still();slots()};l.append(c,n);$('slots').append(l)}}
 function seg(id,o,k,f){$(id).innerHTML='';for(const v in o){const b=document.createElement('button');b.textContent=o[v];b.setAttribute('aria-pressed',S[k]==v);b.onclick=()=>{S[k]=v;[...$(id).children].forEach(e=>e.setAttribute('aria-pressed',e==b));f();still()};$(id).append(b)}}
@@ -223,7 +223,14 @@ $('mi').onclick=async()=>{await fonts();const c=mk(W,H);draw(c.getContext('2d',{
 $('mp').onclick=async()=>show(await new Promise(r=>flat.toBlob(r,'image/jpeg',.95)),'photo_strip_2026.jpg',false);
 $('dn').onclick=async()=>{const inapp=/Instagram|KAKAOTALK|FBAN|FBAV/i.test(navigator.userAgent),mob=/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);try{if(dl){await dl.save({filename:name,data:blob});$('tip').textContent='Saved';return}
  const f=new File([blob],name,{type:blob.type});if(!window.claude&&mob&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}if(window.claude||inapp){$('tip').textContent='Press and hold to save';return}const a=document.createElement('a');a.href=url;a.download=name;a.click();$('tip').textContent='Saved to downloads'}catch(e){if(e?.name!='AbortError')$('tip').textContent='Not saved. Press and hold to save'}};
+/* ---------- 내 사진 기억하기: 이 기기 안에만 저장돼요 ---------- */
+const idb=f=>new Promise((ok,no)=>{const r=indexedDB.open('memories2026',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>no(r.error);r.onsuccess=()=>{const q=r.result.transaction('p','readwrite'),v=f(q.objectStore('p'));q.oncomplete=()=>{ok(v?.result);r.result.close()};q.onerror=()=>no(q.error)}});
+let kt,kept;function keep(){clearTimeout(kt);kt=setTimeout(async()=>{try{localStorage.look=JSON.stringify({lay:S.lay,wall:S.wall,tone:S.tone,sheet:S.sheet})}catch{}
+ const L=S.whole?[S.whole]:S.shots;if(!S.own||kept==L)return;kept=L;try{const b=await Promise.all(L.slice(0,4).map(c=>new Promise(r=>c.toBlob(b=>r(b.arrayBuffer()),'image/jpeg',.9))));await idb(s=>s.put({b,whole:!!S.whole},'shots'))}catch{}},500)}
+async function recall(){try{const k=JSON.parse(localStorage.look||'{}');if(LAY[k.lay])S.lay=k.lay;if(['wood','green','yellow'].includes(k.wall))S.wall=k.wall;if(['bw','color','warm'].includes(k.tone))S.tone=k.tone;if(['white','black'].includes(k.sheet))S.sheet=k.sheet;for(const[id,v]of[['lay',LAY[S.lay].t],['tone',{bw:'B&W',color:'Color',warm:'Film'}[S.tone]],['sheet',{white:'White',black:'Black'}[S.sheet]],['wall',WALL[S.wall][0]]])for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent==v)}catch{}
+ try{const v=await Promise.race([idb(s=>s.get('shots')),wait(1500)]);if(v?.b?.length){const a=(await Promise.all(v.b.map(b=>open(new Blob([b],{type:'image/jpeg'}))))).filter(Boolean);if(a.length){S.own=true;S.whole=v.whole?a[0]:null;S.shots=a;kept=S.whole?0:a}}}catch{}}
+$('fresh').onclick=async()=>{try{await idb(s=>s.clear());for(const k of['look','cap_t1','cap_t2','cap_t3'])localStorage.removeItem(k)}catch{}location.reload()};
 /* ---------- 시작: 예시 사진으로 한 번 뽑아 보여줘요 ---------- */
-Promise.all([get(PLATE.bronze),get(PLATE.red),get(PLATE.bright),get(ROL),get(SAMPLE),get(WIMG.wood),get(WIMG.tile),get(WIMG.glaze)]).then(([p,p2,p3,ro,s,w1,w3,w4])=>{rolImg=ro;plates={bronze:p,red:p2,bright:p3};wimg={wood:w1,tile:w3,glaze:w4};setBack();if(!S.shots.length){const k=s.width/4;S.shots=[0,1,2,3].map(i=>{const c=mk(k,s.height);c.getContext('2d').drawImage(s,-i*k,0);return c})}setStrip();setNote();play();if(!S.own)say('Tap the booth to print again',7000)});fonts();
+Promise.all([get(PLATE.bronze),get(PLATE.red),get(PLATE.bright),get(ROL),get(SAMPLE),get(WIMG.wood),get(WIMG.tile),get(WIMG.glaze),recall()]).then(([p,p2,p3,ro,s,w1,w3,w4])=>{rolImg=ro;plates={bronze:p,red:p2,bright:p3};wimg={wood:w1,tile:w3,glaze:w4};setBack();if(!S.shots.length){const k=s.width/4;S.shots=[0,1,2,3].map(i=>{const c=mk(k,s.height);c.getContext('2d').drawImage(s,-i*k,0);return c})}setStrip();setNote();play();if(!S.own)say('Tap the booth to print again',7000)});fonts();
 }
 </script></body></html>
