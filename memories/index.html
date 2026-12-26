@@ -91,12 +91,15 @@ const get=u=>new Promise((r,n)=>{const m=new Image;m.onload=()=>r(m);m.onerror=n
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let plates={},wimg={},back,raw,strip,flat,PH=1190;
 /* 벽: [이름, 사진, 입힐 색, 어둡기]. 기계는 벽보다 작게 (Z배) */
-const WALL={wood:['Walnut','wood',null,1],green:['Green','glaze',null,1],yellow:['Yellow','tile',null,.94]},Z=.78,FW=2048,FH=2996,MX=(FW-W)/2,MY=(FH-H)/2;
+const WALL={wood:['Walnut','wood',null,1],green:['Green','glaze',null,1,'silver'],yellow:['Yellow','tile',null,.94]},Z=.78,FW=2048,FH=2996,MX=(FW-W)/2,MY=(FH-H)/2;
 /* 벽은 금속 판 바깥쪽만 색을 입혀요. 나뭇결은 남아요 */
 function setBack(){const m=M(),[,src,c,dim]=WALL[S.wall];raw=mk(FW,FH);const d=raw.getContext('2d');d.drawImage(wimg[src],0,0,FW,FH);
  if(c){d.globalCompositeOperation='color';d.fillStyle=c;d.fillRect(0,0,FW,FH)}d.globalCompositeOperation='multiply';const g=Math.round(dim*255);d.fillStyle=`rgb(${g},${g},${g})`;d.fillRect(0,0,FW,FH);d.globalCompositeOperation='source-over';
  d.save();d.translate(MX,MY);for(const[b,o,al]of[[70,34,.55],[16,8,.6]]){d.save();d.shadowColor=`rgba(0,0,0,${al})`;d.shadowBlur=b;d.shadowOffsetY=o;d.shadowOffsetX=o*.4;d.fillStyle='#000';for(const[x,y,w,h,r]of m.keep){d.beginPath();d.roundRect(x+2,y+2,w-4,h-4,r);d.fill()}d.restore()}
- d.save();d.beginPath();for(const[x,y,w,h,r]of m.keep)d.roundRect(x+1,y+1,w-2,h-2,r);d.clip();d.drawImage(plates[S.mach],0,0,W,H);if(S.mach=='steel'){const g=d.createLinearGradient(0,1622,0,1832);g.addColorStop(0,'rgba(20,11,5,.05)');g.addColorStop(1,'rgba(20,11,5,.42)');d.fillStyle=g;d.beginPath();d.roundRect(175,1623,730,207,[14,14,24,24]);d.fill()}d.restore();label(d,m);d.restore();
+ d.save();d.beginPath();for(const[x,y,w,h,r]of m.keep)d.roundRect(x+1,y+1,w-2,h-2,r);d.clip();d.drawImage(plates[S.mach],0,0,W,H);
+ /* 벽에 따라 기계 색이 달라요: 초록 벽에서는 실버 */
+ if(S.mach=='steel'&&WALL[S.wall][4]=='silver'){d.globalCompositeOperation='color';d.globalAlpha=.94;d.fillStyle='#909192';d.fillRect(0,0,W,H);d.globalAlpha=1;d.globalCompositeOperation='soft-light';d.fillStyle='rgba(255,255,255,.16)';d.fillRect(0,0,W,H);d.globalCompositeOperation='source-over'}
+ if(S.mach=='steel'){const g=d.createLinearGradient(0,1622,0,1832);g.addColorStop(0,'rgba(20,11,5,.05)');g.addColorStop(1,'rgba(20,11,5,.42)');d.fillStyle=g;d.beginPath();d.roundRect(175,1623,730,207,[14,14,24,24]);d.fill()}d.restore();label(d,m);d.restore();
  back=mk(W,H);const e=back.getContext('2d');e.drawImage(raw,(FW-W/Z)/2,(FH-H/Z)/2,W/Z,H/Z,0,0,W,H);light(e,W,H,W*.5,H*.43,H*.80);setRoom()}
 /* 은색 명판과 검은 고딕 글씨 */
 const HF=z=>`400 ${z}px "Just Me Again Down Here",Gaegu,cursive`;
