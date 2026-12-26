@@ -89,16 +89,16 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const rnd=n=>{let x=n;return()=>(x=x*16807%2147483647)/2147483647};
 const get=u=>new Promise((r,n)=>{const m=new Image;m.onload=()=>r(m);m.onerror=n;m.src=u});
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let plates={},wimg={},back,raw,strip,flat,PH=1190;
+let soft,plates={},wimg={},back,raw,strip,flat,PH=1190;
 /* 벽: [이름, 사진, 입힐 색, 어둡기]. 기계는 벽보다 작게 (Z배) */
-const WALL={wood:['Walnut','wood',null,1],green:['Green','glaze',null,1,'silver'],yellow:['Yellow','tile',null,.94]},Z=.78,FW=2048,FH=2996,MX=(FW-W)/2,MY=(FH-H)/2;
+const WALL={wood:['Walnut','wood',null,1,'gold'],green:['Green','glaze',null,1],yellow:['Yellow','tile',null,.94]},Z=.78,FW=2048,FH=2996,MX=(FW-W)/2,MY=(FH-H)/2;
 /* 벽은 금속 판 바깥쪽만 색을 입혀요. 나뭇결은 남아요 */
 function setBack(){const m=M(),[,src,c,dim]=WALL[S.wall];raw=mk(FW,FH);const d=raw.getContext('2d');d.drawImage(wimg[src],0,0,FW,FH);
  if(c){d.globalCompositeOperation='color';d.fillStyle=c;d.fillRect(0,0,FW,FH)}d.globalCompositeOperation='multiply';const g=Math.round(dim*255);d.fillStyle=`rgb(${g},${g},${g})`;d.fillRect(0,0,FW,FH);d.globalCompositeOperation='source-over';
  d.save();d.translate(MX,MY);for(const[b,o,al]of[[70,34,.55],[16,8,.6]]){d.save();d.shadowColor=`rgba(0,0,0,${al})`;d.shadowBlur=b;d.shadowOffsetY=o;d.shadowOffsetX=o*.4;d.fillStyle='#000';for(const[x,y,w,h,r]of m.keep){d.beginPath();d.roundRect(x+2,y+2,w-4,h-4,r);d.fill()}d.restore()}
  d.save();d.beginPath();for(const[x,y,w,h,r]of m.keep)d.roundRect(x+1,y+1,w-2,h-2,r);d.clip();d.drawImage(plates[S.mach],0,0,W,H);
- /* 벽에 따라 기계 색이 달라요: 초록 벽에서는 실버 */
- if(S.mach=='steel'&&WALL[S.wall][4]=='silver'){d.globalCompositeOperation='color';d.globalAlpha=.94;d.fillStyle='#909192';d.fillRect(0,0,W,H);d.globalAlpha=1;d.globalCompositeOperation='soft-light';d.fillStyle='rgba(255,255,255,.16)';d.fillRect(0,0,W,H);d.globalCompositeOperation='source-over'}
+ /* 벽에 따라 기계 색이 달라요: 월넛 벽에서는 금색 */
+ if(WALL[S.wall][4]=='gold'){const st=S.mach=='steel';d.globalCompositeOperation='color';d.globalAlpha=st?.55:.78;d.fillStyle='#ab7a45';d.fillRect(0,0,W,H);d.globalAlpha=1;d.globalCompositeOperation='soft-light';d.fillStyle='rgba(255,225,160,.2)';d.fillRect(0,0,W,H);d.globalCompositeOperation='source-over'}
  if(S.mach=='steel'){const g=d.createLinearGradient(0,1622,0,1832);g.addColorStop(0,'rgba(20,11,5,.05)');g.addColorStop(1,'rgba(20,11,5,.42)');d.fillStyle=g;d.beginPath();d.roundRect(175,1623,730,207,[14,14,24,24]);d.fill()}d.restore();label(d,m);d.restore();
  back=mk(W,H);const e=back.getContext('2d');e.drawImage(raw,(FW-W/Z)/2,(FH-H/Z)/2,W/Z,H/Z,0,0,W,H);light(e,W,H,W*.5,H*.43,H*.80);setRoom()}
 /* 은색 명판과 검은 고딕 글씨 */
@@ -122,7 +122,7 @@ function setStrip(){const k=2;let c;
   const s=$('t1').value.trim();if(s){d.textBaseline='middle';d.textAlign='left';let z=L.z*1.62*k;const C=[...s.toUpperCase()],q=()=>{d.font=HF(z);return C.map(c=>d.measureText(c).width+z*.05)};let wd=q(),tw=wd.reduce((a,b)=>a+b,0)-z*.05;const mx=w-(L.m+L.r)*k,lim=mx*.94;if(tw>lim){z*=lim/tw;wd=q();tw=wd.reduce((a,b)=>a+b,0)-z*.05}let x=L.m*k+(mx-tw)/2;const y=PH*k-FB(L)*k/2+z*.04,J=rnd(77);d.fillStyle=d.strokeStyle=B?'#f1eadd':'#161210';d.lineWidth=z*.022;d.lineJoin='round';C.forEach((c,i)=>{d.save();d.translate(x+wd[i]/2,y+(J()-.5)*z*.10);d.rotate((J()-.5)*.12);const e=.94+J()*.13;d.scale(e,e);d.fillText(c,-wd[i]/2,0);d.strokeText(c,-wd[i]/2,0);d.restore();x+=wd[i]})}
   flat=mk(c.width,c.height);flat.getContext('2d').drawImage(c,0,0)}
  if(S.whole){flat=mk(c.width,c.height);flat.getContext('2d').drawImage(c,0,0)}
- const d=c.getContext('2d'),g=d.createLinearGradient(0,0,c.width,0);for(const[o,q]of[[0,'#3a240e26'],[.09,'#3a240e08'],[.36,'#fff3dc22'],[.62,'#fff0'],[1,'#2a180a30']])g.addColorStop(o,q);d.fillStyle=g;d.fillRect(0,0,c.width,c.height);strip=c}
+ const d=c.getContext('2d'),g=d.createLinearGradient(0,0,c.width,0);for(const[o,q]of[[0,'#3a240e26'],[.09,'#3a240e08'],[.36,'#fff3dc22'],[.62,'#fff0'],[1,'#2a180a30']])g.addColorStop(o,q);d.fillStyle=g;d.fillRect(0,0,c.width,c.height);strip=c;soft=mk(c.width+8,c.height+8);soft.getContext('2d').drawImage(c,4,4)}
 /* 움직임: 롤러가 한 컷씩 네 번 밀고, 마지막에 툭 떨어져 통 안에 기대요. 값 = [아래 끝 y, 기울기, 흔들림] */
 const io=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2;
 function pose(t){const m=M(),T=m.top,h=strip.height/2*KS(),wide=strip.width>800,A=wide?m.leanw:m.lean,DX=wide?m.dx*.3:m.dx;let x=t-.5;const P=.86,hang=T+h,sw=q=>Math.sin(q*9)*Math.exp(-q*3.2);if(x<0)return[T-10,0,0];const n=Math.floor(x/P),C=S.whole?4:S.lay=='s4'?4:3;
@@ -156,7 +156,7 @@ function scene(d,t){const m=M(),q=KS(),[b,a,ox]=pose(t),T=m.top,pw=strip.width/2
  if(b<=T)return;d.save();d.beginPath();d.rect(deep?238:0,T,deep?604:W,m.clip-T);d.clip();d.save();d.translate(CX+ox,b);d.rotate(a);if(b>m.rest-60){d.fillStyle='rgba(8,4,1,.10)';for(let i=0;i<7;i++){d.beginPath();d.ellipse(4,2,pw/2+4+i*3,3+i*2.2,0,0,7);d.fill()}}
  /* 금속에 떨어지는 그림자 */
  const o=deep?22:10;for(let i=0;i<9;i++){d.fillStyle='rgba(18,9,3,.055)';d.fillRect(-pw/2+o-i*3,-ph+4-i*2,pw+8+i*6,ph+4+i*3)}d.fillStyle='rgba(18,9,3,.22)';d.fillRect(-pw/2+7,-ph+6,pw+3,ph);
- d.drawImage(strip,-pw/2,-ph,pw,ph);d.fillStyle='#fff6';d.fillRect(-pw/2,-ph,1.5,ph);d.fillStyle='#0003';d.fillRect(pw/2-1.5,-ph,1.5,ph);
+ {const e=4*pw/strip.width;d.imageSmoothingQuality='high';d.drawImage(soft,-pw/2-e,-ph-e,pw+2*e,ph+2*e)}d.fillStyle='#fff6';d.fillRect(-pw/2,-ph,1.5,ph);d.fillStyle='#0003';d.fillRect(pw/2-1.5,-ph,1.5,ph);
  if(!deep&&b>m.clip-190){const g=d.createLinearGradient(0,m.clip-190-b,0,m.clip-b);g.addColorStop(0,'#1a0c0400');g.addColorStop(1,'#1a0c0466');d.fillStyle=g;d.fillRect(-pw/2,m.clip-190-b,pw,190)}d.restore();
  {const L=d.createLinearGradient(0,T,0,m.rest);L.addColorStop(0,'rgba(12,6,2,.10)');L.addColorStop(.3,'rgba(12,6,2,0)');L.addColorStop(1,'rgba(12,6,2,.26)');d.save();d.translate(CX+ox,b);d.rotate(a);d.translate(0,-b);d.fillStyle=L;d.fillRect(-pw/2,b-ph,pw,ph);d.restore()}
  const g=d.createLinearGradient(0,T,0,T+120);g.addColorStop(0,'rgba(10,5,2,.85)');g.addColorStop(.25,'rgba(10,5,2,.45)');g.addColorStop(1,'rgba(10,5,2,0)');if(b-ph<T+2){d.fillStyle=g;d.fillRect(CX-pw/2-2,T,pw+4,120)}d.restore();pin(d,t)}
