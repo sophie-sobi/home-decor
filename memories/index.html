@@ -82,7 +82,7 @@ const M=()=>MACH[S.mach],KS=()=>strip.width>800?M().kw:M().k;
 /* 종이 모양: 칸 수, 열, 너비, 높이, 여백, 간격, 아래 여백 */
 const LAY={s4:{t:'4 cuts',n:4,c:1,w:336,h:1190,m:13,r:25,g:10,b:43,B:74,z:25},s3:{t:'3 cuts',n:3,c:1,w:336,h:1190,m:13,r:25,g:9,b:59,B:78,z:25},f:{t:'2x2',n:4,c:2,w:540,h:675,m:18,r:18,g:12,b:18,B:62,z:32}};
 const PW=336,FB=L=>$('t1').value.trim()?L.B:L.b;
-const S={mach:'red',timer:3,sheet:'white',lay:'s4',tone:'bw',wall:'wood',shots:[],own:false,whole:null};
+const S={mach:'red',timer:3,sheet:'black',lay:'s4',tone:'bw',wall:'wood',shots:[],own:false,whole:null};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const rnd=n=>{let x=n;return()=>(x=x*16807%2147483647)/2147483647};
@@ -225,11 +225,11 @@ $('dn').onclick=async()=>{const inapp=/Instagram|KAKAOTALK|FBAN|FBAV/i.test(navi
  const f=new File([blob],name,{type:blob.type});if(!window.claude&&mob&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}if(window.claude||inapp){$('tip').textContent='Press and hold to save';return}const a=document.createElement('a');a.href=url;a.download=name;a.click();$('tip').textContent='Saved to downloads'}catch(e){if(e?.name!='AbortError')$('tip').textContent='Not saved. Press and hold to save'}};
 /* ---------- 내 사진 기억하기: 이 기기 안에만 저장돼요 ---------- */
 const idb=f=>new Promise((ok,no)=>{const r=indexedDB.open('memories2026',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>no(r.error);r.onsuccess=()=>{const q=r.result.transaction('p','readwrite'),v=f(q.objectStore('p'));q.oncomplete=()=>{ok(v?.result);r.result.close()};q.onerror=()=>no(q.error)}});
-let kt,kept;function keep(){clearTimeout(kt);kt=setTimeout(async()=>{try{localStorage.look8=JSON.stringify({lay:S.lay,wall:S.wall,tone:S.tone,sheet:S.sheet})}catch{}
+let kt,kept;function keep(){clearTimeout(kt);kt=setTimeout(async()=>{try{localStorage.look9=JSON.stringify({lay:S.lay,wall:S.wall,tone:S.tone,sheet:S.sheet})}catch{}
  const L=S.whole?[S.whole]:S.shots;if(!S.own||kept==L)return;kept=L;try{const b=await Promise.all(L.slice(0,4).map(c=>new Promise(r=>c.toBlob(b=>r(b.arrayBuffer()),'image/jpeg',.9))));await idb(s=>s.put({b,whole:!!S.whole},'shots'))}catch{}},500)}
-async function recall(){try{const k=JSON.parse(localStorage.look8||'{}');if(LAY[k.lay])S.lay=k.lay;if(['wood','green','yellow'].includes(k.wall))S.wall=k.wall;if(['bw','color','warm'].includes(k.tone))S.tone=k.tone;if(['white','black'].includes(k.sheet))S.sheet=k.sheet;for(const[id,v]of[['lay',LAY[S.lay].t],['tone',{bw:'B&W',color:'Color',warm:'Film'}[S.tone]],['sheet',{white:'White',black:'Black'}[S.sheet]],['wall',WALL[S.wall][0]]])for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent==v)}catch{}
+async function recall(){try{const k=JSON.parse(localStorage.look9||'{}');if(LAY[k.lay])S.lay=k.lay;if(['wood','green','yellow'].includes(k.wall))S.wall=k.wall;if(['bw','color','warm'].includes(k.tone))S.tone=k.tone;if(['white','black'].includes(k.sheet))S.sheet=k.sheet;for(const[id,v]of[['lay',LAY[S.lay].t],['tone',{bw:'B&W',color:'Color',warm:'Film'}[S.tone]],['sheet',{white:'White',black:'Black'}[S.sheet]],['wall',WALL[S.wall][0]]])for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent==v)}catch{}
  try{const v=await Promise.race([idb(s=>s.get('shots')),wait(1500)]);if(v?.b?.length){const a=(await Promise.all(v.b.map(b=>open(new Blob([b],{type:'image/jpeg'}))))).filter(Boolean);if(a.length){S.own=true;S.whole=v.whole?a[0]:null;S.shots=a;kept=S.whole?0:a}}}catch{}}
-$('fresh').onclick=async()=>{try{await idb(s=>s.clear());for(const k of['look','look3','look4','look5','look6','look7','look8','cap_t1','cap_t2','cap_t3','cap2_t1','cap2_t2','cap2_t3'])localStorage.removeItem(k)}catch{}location.reload()};
+$('fresh').onclick=async()=>{try{await idb(s=>s.clear());for(const k of['look','look3','look4','look5','look6','look7','look8','look9','cap_t1','cap_t2','cap_t3','cap2_t1','cap2_t2','cap2_t3'])localStorage.removeItem(k)}catch{}location.reload()};
 /* ---------- 시작: 예시 사진으로 한 번 뽑아 보여줘요 ---------- */
 Promise.all([get(PLATE.bronze),get(PLATE.red),get(PLATE.bright),get(ROL),get(SAMPLE),get(WIMG.wood),get(WIMG.tile),get(WIMG.glaze),recall()]).then(([p,p2,p3,ro,s,w1,w3,w4])=>{rolImg=ro;plates={bronze:p,red:p2,bright:p3};wimg={wood:w1,tile:w3,glaze:w4};setBack();if(!S.shots.length){const k=s.width/4;S.shots=[0,1,2,3].map(i=>{const c=mk(k,s.height);c.getContext('2d').drawImage(s,-i*k,0);return c})}setStrip();setNote();play();if(!S.own)say('Tap the booth to print again',7000)});fonts();
 }
