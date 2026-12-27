@@ -60,8 +60,8 @@ dialog h2{font-weight:400;font-size:36px;margin:0 0 10px}
 
 <dialog id="set" aria-label="Edit"><h2>Edit</h2>
   <div class="f">Tap to swap<div id="slots"></div></div>
-  <label class="f">Words on the strip<input type="text" id="t1" maxlength="30" value="Memories of 2026"></label>
-  <label class="f">Words on the sticker<input type="text" id="t2" maxlength="26" value="Favorite people"></label>
+  <label class="f">Words on the strip<input type="text" id="t1" maxlength="30" value="That's a wrap, 2026"></label>
+  <label class="f">Words on the sticker<input type="text" id="t2" maxlength="26" value="The group chat"></label>
   <label class="f" id="t3l">Words on the wall<input type="text" id="t3" maxlength="30" value="Time for photo"></label>
   <div class="f">Color<div class="s" id="tone"></div></div>
   <div class="f">Paper<div class="s" id="sheet"></div></div>
@@ -200,9 +200,9 @@ function slots(){$('slots').innerHTML='';for(let i=0;i<LAY[S.lay].n;i++){const l
 function seg(id,o,k,f){$(id).innerHTML='';for(const v in o){const b=document.createElement('button');b.textContent=o[v];b.setAttribute('aria-pressed',S[k]==v);b.onclick=()=>{S[k]=v;[...$(id).children].forEach(e=>e.setAttribute('aria-pressed',e==b));f();still()};$(id).append(b)}}
 seg('lay',Object.fromEntries(Object.entries(LAY).map(([k,v])=>[k,v.t])),'lay',()=>{if(S.whole)S.whole=null;setStrip();play()});seg('tone',{bw:'B&W',color:'Color',warm:'Film'},'tone',()=>setStrip());seg('timer',{3:'3 sec',5:'5 sec',10:'10 sec'},'timer',()=>{});const SHEET={white:'White',black:'Black'};seg('sheet',SHEET,'sheet',()=>setStrip());walls();
 $('edit').onclick=()=>{$('t3l').hidden=S.mach!='red';slots();$('set').showModal()};$('done').onclick=()=>{$('set').close();play()};
-const fonts=()=>Promise.all([document.fonts.load('400 60px "Just Me Again Down Here"','MEMORIES OF 2026'),document.fonts.load('400 60px Gaegu',$('t1').value+$('t2').value+'가'),document.fonts.load('400 60px "Caveat Brush"','Favorite people'),document.fonts.load('500 60px Jost','MEMORIES OF 2026 TIME FOR PHOTO'),document.fonts.load('500 60px "Gothic A1"',$('t1').value+$('t3').value+'가')]).then(()=>{if(back){setBack();setStrip();setNote();still()}},()=>{});
-for(const i of['t1','t2','t3'])$(i).oninput=()=>{setBack();setStrip();setNote();still();fonts();try{localStorage['cap_'+i]=$(i).value}catch{}};
-try{for(const i of['t1','t2','t3'])if(localStorage['cap_'+i]!=null)$(i).value=localStorage['cap_'+i]}catch{}
+const fonts=()=>Promise.all([document.fonts.load('400 60px "Just Me Again Down Here"','MEMORIES OF 2026'),document.fonts.load('400 60px Gaegu',$('t1').value+$('t2').value+'가'),document.fonts.load('400 60px "Caveat Brush"',$('t2').value),document.fonts.load('500 60px Jost','MEMORIES OF 2026 TIME FOR PHOTO'),document.fonts.load('500 60px "Gothic A1"',$('t1').value+$('t3').value+'가')]).then(()=>{if(back){setBack();setStrip();setNote();still()}},()=>{});
+for(const i of['t1','t2','t3'])$(i).oninput=()=>{setBack();setStrip();setNote();still();fonts();try{localStorage['cap2_'+i]=$(i).value}catch{}};
+try{for(const i of['t1','t2','t3'])if(localStorage['cap2_'+i]!=null)$(i).value=localStorage['cap2_'+i]}catch{}
 /* ---------- 저장 ---------- */
 let lib;
 const muxer=()=>lib??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.5/build/mp4-muxer.js';e.onload=()=>ok(window.Mp4Muxer);e.onerror=()=>{lib=null;no(Error('muxer'))};document.head.append(e)});
@@ -229,7 +229,7 @@ let kt,kept;function keep(){clearTimeout(kt);kt=setTimeout(async()=>{try{localSt
  const L=S.whole?[S.whole]:S.shots;if(!S.own||kept==L)return;kept=L;try{const b=await Promise.all(L.slice(0,4).map(c=>new Promise(r=>c.toBlob(b=>r(b.arrayBuffer()),'image/jpeg',.9))));await idb(s=>s.put({b,whole:!!S.whole},'shots'))}catch{}},500)}
 async function recall(){try{const k=JSON.parse(localStorage.look6||'{}');if(LAY[k.lay])S.lay=k.lay;if(['wood','green','yellow'].includes(k.wall))S.wall=k.wall;if(['bw','color','warm'].includes(k.tone))S.tone=k.tone;if(['white','black'].includes(k.sheet))S.sheet=k.sheet;for(const[id,v]of[['lay',LAY[S.lay].t],['tone',{bw:'B&W',color:'Color',warm:'Film'}[S.tone]],['sheet',{white:'White',black:'Black'}[S.sheet]],['wall',WALL[S.wall][0]]])for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent==v)}catch{}
  try{const v=await Promise.race([idb(s=>s.get('shots')),wait(1500)]);if(v?.b?.length){const a=(await Promise.all(v.b.map(b=>open(new Blob([b],{type:'image/jpeg'}))))).filter(Boolean);if(a.length){S.own=true;S.whole=v.whole?a[0]:null;S.shots=a;kept=S.whole?0:a}}}catch{}}
-$('fresh').onclick=async()=>{try{await idb(s=>s.clear());for(const k of['look','look3','look4','look5','look6','cap_t1','cap_t2','cap_t3'])localStorage.removeItem(k)}catch{}location.reload()};
+$('fresh').onclick=async()=>{try{await idb(s=>s.clear());for(const k of['look','look3','look4','look5','look6','cap_t1','cap_t2','cap_t3','cap2_t1','cap2_t2','cap2_t3'])localStorage.removeItem(k)}catch{}location.reload()};
 /* ---------- 시작: 예시 사진으로 한 번 뽑아 보여줘요 ---------- */
 Promise.all([get(PLATE.bronze),get(PLATE.red),get(PLATE.bright),get(ROL),get(SAMPLE),get(WIMG.wood),get(WIMG.tile),get(WIMG.glaze),recall()]).then(([p,p2,p3,ro,s,w1,w3,w4])=>{rolImg=ro;plates={bronze:p,red:p2,bright:p3};wimg={wood:w1,tile:w3,glaze:w4};setBack();if(!S.shots.length){const k=s.width/4;S.shots=[0,1,2,3].map(i=>{const c=mk(k,s.height);c.getContext('2d').drawImage(s,-i*k,0);return c})}setStrip();setNote();play();if(!S.own)say('Tap the booth to print again',7000)});fonts();
 }
