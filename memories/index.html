@@ -38,9 +38,27 @@ dialog h2{font-weight:400;font-size:36px;margin:0 0 10px}
 #fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#fl.on{animation:fl .4s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
 #film{display:flex;gap:6px;height:58px;margin-top:8px}#film>*{height:58px;aspect-ratio:var(--ar,1);background:#241b17;border-radius:3px}
 #smsg{margin:0;min-height:24px}#shoot .s{width:min(100%,440px)}#shoot .x>*{border:1px solid var(--line);width:auto}
-#res video,#res img{display:block;margin:0 auto 12px;max-width:100%;max-height:60dvh;border-radius:6px}
+#res video,#res img{display:block;margin:0 auto 12px;max-width:100%;max-height:min(60dvh,92dvh - 330px);border-radius:6px}
 #res .s{margin-top:10px}#tip{margin:0 0 10px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#how{position:fixed;z-index:3;top:calc(8px + env(safe-area-inset-top,0px));right:8px;font-size:23px;opacity:.85;text-shadow:0 1px 5px #000c}
+#guide,#inapp{width:min(360px,100% - 32px);padding:26px 22px 14px}
+#guide *,#inapp *{text-transform:none}
+.ko{font-family:"Gothic A1",sans-serif;font-weight:500;word-break:keep-all;letter-spacing:-.01em}
+#guide h2.ko,#inapp h2.ko{font-size:23px;font-weight:700;line-height:1.35;margin:0 0 6px}
+p.ko{font-size:16px;line-height:1.5;margin:0;opacity:.8;text-align:left}
+.steps{list-style:none;margin:18px 0 20px;padding:0;display:grid;gap:14px}
+.steps li{display:flex;align-items:center;gap:14px;font-size:18px;line-height:1.35}
+.steps b{flex:none;font:400 30px/1 "Just Me Again Down Here",cursive;text-transform:uppercase!important;min-width:74px}
+.steps i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--chalk);color:#1a1310;font:700 17px/34px "Gothic A1",sans-serif;text-align:center}
+.steps em{font-style:normal;font-weight:700}
+#guide .go,#inapp .go{font:700 18px/1.2 "Gothic A1",sans-serif;margin-top:10px}
+#look{width:100%;font:500 16px/1.2 "Gothic A1",sans-serif;opacity:.75;margin-top:4px}
+#drops{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;overflow:hidden;z-index:9}#drops::backdrop{display:none}
+#drops i{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;opacity:0}
+#drops .r{border:3px solid #fffc;box-shadow:0 0 10px #bfe4ff99,inset 0 0 14px #bfe4ff66}
+#drops .d{background:radial-gradient(circle at 36% 30%,#fff 0 9%,#ffffff70 22%,#cfeaff55 55%,#ffffffa8 100%);box-shadow:0 3px 10px #0006}
+button,.b{transition:scale .18s}button:active,.b:active{scale:.93}
 </style></head><body>
 <h1>Memories of 2026, photo strip booth</h1>
 <main><canvas id="cv" width="1080" height="1920" role="img" aria-label="A photo strip slides out of a vintage photo booth"></canvas></main>
@@ -48,6 +66,18 @@ dialog h2{font-weight:400;font-size:36px;margin:0 0 10px}
 <div class="s" id="lay" role="group" aria-label="Strip size"></div>
 <div id="bar"><button class="pick" id="photo">Photo</button><button id="mach">Wall</button><button id="edit">Edit</button><button id="save">Save</button></div>
 
+<button id="how" type="button">How to</button>
+<div id="drops" popover="manual" aria-hidden="true"></div>
+<dialog id="guide" aria-label="How to"><h2 class="ko">이렇게 찍어요</h2>
+  <ol class="steps ko"><li><b>Photo</b><span>사진 찍기</span></li><li><b>Edit</b><span>꾸미기</span></li><li><b>Save</b><span>저장하기</span></li></ol>
+  <p class="ko">폰, 노트북 모두 돼요.<br>Safari나 Chrome에서 열어주세요.</p>
+  <button class="go" id="gclose">시작하기</button></dialog>
+<dialog id="inapp" aria-label="브라우저에서 열어주세요"><h2 class="ko">브라우저에서 열어주세요</h2>
+  <p class="ko">그래야 사진을 찍고 저장할 수 있어요.</p>
+  <ol class="steps ko" id="insteps"><li><i>1</i><span>화면 위쪽 <em>점 세 개 ⋯</em> 누르기</span></li><li><i>2</i><span><em>외부 브라우저로 열기</em> 누르기</span></li></ol>
+  <button class="go" id="kakao" hidden>브라우저로 열기</button>
+  <button class="go" id="copy">주소 복사하기</button>
+  <button id="look">그냥 구경할게요</button></dialog>
 <dialog id="ask" aria-label="Photo"><h2>Photo</h2>
   <button class="go" id="shootgo">Take photos</button>
   <label class="go b">From album<input type="file" id="file" accept="image/*" multiple aria-label="From album"></label>
@@ -221,7 +251,7 @@ const lock=on=>{busy=on;for(const i of['mv','mi','mp','shut','dn'])$(i).disabled
 $('mv').onclick=async()=>{lock(true);try{await fonts();const b=await render(p=>$('mv').textContent=`Making ${Math.round(p*100)}%`);show(b,'memories_of_2026.'+(/mp4/.test(b.type)?'mp4':'webm'),true)}catch(e){$('tip').textContent='No video here. Open in Safari or Chrome'}lock(false);$('mv').textContent='Make video'};
 $('mi').onclick=async()=>{await fonts();const c=mk(W,H);draw(c.getContext('2d',{alpha:false}),6.6);show(await new Promise(r=>c.toBlob(r,'image/jpeg',.95)),'memories_of_2026.jpg',false)};
 $('mp').onclick=async()=>show(await new Promise(r=>flat.toBlob(r,'image/jpeg',.95)),'photo_strip_2026.jpg',false);
-$('dn').onclick=async()=>{const inapp=/Instagram|KAKAOTALK|FBAN|FBAV/i.test(navigator.userAgent),mob=/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);try{if(dl){await dl.save({filename:name,data:blob});$('tip').textContent='Saved';return}
+$('dn').onclick=async()=>{const inapp=/Instagram|Barcelona|KAKAOTALK|FBAN|FBAV/i.test(navigator.userAgent),mob=/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);try{if(dl){await dl.save({filename:name,data:blob});$('tip').textContent='Saved';return}
  const f=new File([blob],name,{type:blob.type});if(!window.claude&&mob&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}if(window.claude||inapp){$('tip').textContent='Press and hold to save';return}const a=document.createElement('a');a.href=url;a.download=name;a.click();$('tip').textContent='Saved to downloads'}catch(e){if(e?.name!='AbortError')$('tip').textContent='Not saved. Press and hold to save'}};
 /* ---------- 내 사진 기억하기: 이 기기 안에만 저장돼요 ---------- */
 const idb=f=>new Promise((ok,no)=>{const r=indexedDB.open('memories2026',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>no(r.error);r.onsuccess=()=>{const q=r.result.transaction('p','readwrite'),v=f(q.objectStore('p'));q.oncomplete=()=>{ok(v?.result);r.result.close()};q.onerror=()=>no(q.error)}});
@@ -230,6 +260,19 @@ let kt,kept;function keep(){clearTimeout(kt);kt=setTimeout(async()=>{try{localSt
 async function recall(){try{const k=JSON.parse(localStorage.look10||'{}');if(LAY[k.lay])S.lay=k.lay;if(['wood','green','yellow'].includes(k.wall))S.wall=k.wall;if(['bw','color','warm'].includes(k.tone))S.tone=k.tone;if(['white','black'].includes(k.sheet))S.sheet=k.sheet;for(const[id,v]of[['lay',LAY[S.lay].t],['tone',{bw:'B&W',color:'Color',warm:'Film'}[S.tone]],['sheet',{white:'White',black:'Black'}[S.sheet]],['wall',WALL[S.wall][0]]])for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent==v)}catch{}
  try{const v=await Promise.race([idb(s=>s.get('shots')),wait(1500)]);if(v?.b?.length){const a=(await Promise.all(v.b.map(b=>open(new Blob([b],{type:'image/jpeg'}))))).filter(Boolean);if(a.length){S.own=true;S.whole=v.whole?a[0]:null;S.shots=a;kept=S.whole?0:a}}}catch{}}
 $('fresh').onclick=async()=>{try{await idb(s=>s.clear());for(const k of['look','look3','look4','look5','look6','look7','look8','look9','look10','cap_t1','cap_t2','cap_t3','cap2_t1','cap2_t2','cap2_t3'])localStorage.removeItem(k)}catch{}location.reload()};
+/* ---------- 누른 자리에 물방울이 퍼져요 (화면 녹화에서 보이게) ---------- */
+const drops=$('drops'),lift=()=>{try{if(drops.matches(':popover-open'))drops.hidePopover();drops.showPopover()}catch{drops.removeAttribute('popover')}};
+const drop=(x,y)=>{lift();const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,add=(c,f,o)=>{const e=document.createElement('i');e.className=c;e.style.left=x+'px';e.style.top=y+'px';drops.append(e);e.animate(f,{fill:'both',...o}).onfinish=()=>e.remove()};
+ add('d',calm?[{opacity:.9,scale:.35},{opacity:0,scale:.35}]:[{opacity:1,scale:.12},{opacity:1,scale:.42,offset:.25},{opacity:.85,scale:.34,offset:.5},{opacity:0,scale:.46}],{duration:650,easing:'ease-out'});
+ if(!calm)for(const[w,s]of[[60,.8],[210,1.15]])add('r',[{opacity:.95,scale:.2},{opacity:0,scale:s}],{duration:800,delay:w,easing:'cubic-bezier(.15,.6,.4,1)',fill:'forwards'})};
+addEventListener('pointerdown',e=>{if(e.isPrimary)drop(e.clientX,e.clientY)},{capture:true,passive:true});
+addEventListener('click',()=>{if(drops.childElementCount)lift()});
+/* ---------- 안내: 앱 안에서 열린 사람에게만 자동으로 떠요 ---------- */
+const LINK=location.origin+location.pathname;
+$('how').onclick=()=>$('guide').showModal();$('gclose').onclick=()=>$('guide').close();$('look').onclick=()=>$('inapp').close();
+$('copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(LINK);ok=true}catch{const a=document.createElement('textarea');a.value=LINK;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';$('inapp').append(a);a.select();a.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch{}a.remove()}$('copy').textContent=ok?'복사했어요. Safari나 Chrome에 붙여넣기':'복사가 안 돼요. 위 방법으로 열어주세요'};
+if(/KAKAOTALK/i.test(navigator.userAgent)){$('insteps').hidden=true;$('kakao').hidden=false;$('kakao').style.marginTop='20px';$('kakao').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(LINK)}}
+if(/Instagram|Barcelona|KAKAOTALK|FBAN|FBAV/i.test(navigator.userAgent))$('inapp').showModal();
 /* ---------- 시작: 예시 사진으로 한 번 뽑아 보여줘요 ---------- */
 Promise.all([get(PLATE.bronze),get(PLATE.red),get(PLATE.bright),get(ROL),get(SAMPLE),get(WIMG.wood),get(WIMG.tile),get(WIMG.glaze),recall()]).then(([p,p2,p3,ro,s,w1,w3,w4])=>{rolImg=ro;plates={bronze:p,red:p2,bright:p3};wimg={wood:w1,tile:w3,glaze:w4};setBack();if(!S.shots.length){const k=s.width/4;S.shots=[0,1,2,3].map(i=>{const c=mk(k,s.height);c.getContext('2d').drawImage(s,-i*k,0);return c})}setStrip();setNote();play();if(!S.own)say('Tap the booth to print again',7000)});fonts();
 }
