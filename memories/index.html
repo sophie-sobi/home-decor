@@ -62,7 +62,7 @@ dialog h2{font-weight:400;font-size:36px;margin:0 0 10px}
   <div class="f">Tap to swap<div id="slots"></div></div>
   <label class="f">Words on the strip<input type="text" id="t1" maxlength="30" value="That's a wrap, 2026"></label>
   <label class="f">Words on the sticker<input type="text" id="t2" maxlength="26" value="My people"></label>
-  <label class="f" id="t3l">Words on the wall<input type="text" id="t3" maxlength="30" value="Time for photo"></label>
+  <label class="f" id="t3l">Words on the wall<input type="text" id="t3" maxlength="30" value="2026 Wrapped"></label>
   <div class="f">Color<div class="s" id="tone"></div></div>
   <div class="f">Paper<div class="s" id="sheet"></div></div>
   <div class="f">Wall<div class="s" id="wall"></div></div>
@@ -200,7 +200,7 @@ function slots(){$('slots').innerHTML='';for(let i=0;i<LAY[S.lay].n;i++){const l
 function seg(id,o,k,f){$(id).innerHTML='';for(const v in o){const b=document.createElement('button');b.textContent=o[v];b.setAttribute('aria-pressed',S[k]==v);b.onclick=()=>{S[k]=v;[...$(id).children].forEach(e=>e.setAttribute('aria-pressed',e==b));f();still()};$(id).append(b)}}
 seg('lay',Object.fromEntries(Object.entries(LAY).map(([k,v])=>[k,v.t])),'lay',()=>{if(S.whole)S.whole=null;setStrip();play()});seg('tone',{bw:'B&W',color:'Color',warm:'Film'},'tone',()=>setStrip());seg('timer',{3:'3 sec',5:'5 sec',10:'10 sec'},'timer',()=>{});const SHEET={white:'White',black:'Black'};seg('sheet',SHEET,'sheet',()=>setStrip());walls();
 $('edit').onclick=()=>{$('t3l').hidden=S.mach!='red';slots();$('set').showModal()};$('done').onclick=()=>{$('set').close();play()};
-const fonts=()=>Promise.all([document.fonts.load('400 60px "Just Me Again Down Here"','MEMORIES OF 2026'),document.fonts.load('400 60px Gaegu',$('t1').value+$('t2').value+'가'),document.fonts.load('400 60px "Caveat Brush"',$('t2').value),document.fonts.load('500 60px Jost','MEMORIES OF 2026 TIME FOR PHOTO'),document.fonts.load('500 60px "Gothic A1"',$('t1').value+$('t3').value+'가')]).then(()=>{if(back){setBack();setStrip();setNote();still()}},()=>{});
+const fonts=()=>Promise.all([document.fonts.load('400 60px "Just Me Again Down Here"','MEMORIES OF 2026'),document.fonts.load('400 60px Gaegu',$('t1').value+$('t2').value+'가'),document.fonts.load('400 60px "Caveat Brush"',$('t2').value),document.fonts.load('500 60px Jost','2026 WRAPPED TIME FOR PHOTO'),document.fonts.load('500 60px "Gothic A1"',$('t1').value+$('t3').value+'가')]).then(()=>{if(back){setBack();setStrip();setNote();still()}},()=>{});
 for(const i of['t1','t2','t3'])$(i).oninput=()=>{setBack();setStrip();setNote();still();fonts();try{localStorage['cap2_'+i]=$(i).value}catch{}};
 try{for(const i of['t1','t2','t3'])if(localStorage['cap2_'+i]!=null)$(i).value=localStorage['cap2_'+i]}catch{}
 /* ---------- 저장 ---------- */
