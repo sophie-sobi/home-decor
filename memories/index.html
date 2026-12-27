@@ -59,6 +59,13 @@ p.ko{font-size:16px;line-height:1.5;margin:0;opacity:.8;text-align:left}
 #drops .r{border:3px solid #fffc;box-shadow:0 0 10px #bfe4ff99,inset 0 0 14px #bfe4ff66}
 #drops .d{background:radial-gradient(circle at 36% 30%,#fff 0 9%,#ffffff70 22%,#cfeaff55 55%,#ffffffa8 100%);box-shadow:0 3px 10px #0006}
 button,.b{transition:scale .18s}button:active,.b:active{scale:.93}
+#guide .steps{gap:13px;margin:16px 0}#guide .steps li{align-items:flex-start;gap:10px}#guide .steps b{padding-top:1px;width:80px;min-width:0;white-space:nowrap}
+.steps small{display:block;font-size:14.5px;font-weight:500;line-height:1.45;opacity:.78;margin-top:2px}
+.tipbox{font-size:14.5px;line-height:1.45;background:#ffffff14;border-radius:10px;padding:14px;text-align:left}.tipbox strong{font-size:16px;font-weight:700}.tipbox p{margin:4px 0 10px;opacity:.78;text-align:left;font-size:14.5px}
+.tipbox dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0 0 12px}.tipbox dt{font-weight:700}.tipbox dd{margin:0}
+#copy2{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;font:600 15px/1.2 "Gothic A1",sans-serif}
+#guide{padding-bottom:0}#gclose{position:sticky;bottom:0;margin:12px 0 14px!important;box-shadow:0 14px 0 #150c09,0 -10px 16px #150c09}
+#inapp .alt{font-size:14.5px;margin:16px 0 6px}
 </style></head><body>
 <h1>Memories of 2026, photo strip booth</h1>
 <main><canvas id="cv" width="1080" height="1920" role="img" aria-label="A photo strip slides out of a vintage photo booth"></canvas></main>
@@ -69,13 +76,16 @@ button,.b{transition:scale .18s}button:active,.b:active{scale:.93}
 <button id="how" type="button">How to</button>
 <div id="drops" popover="manual" aria-hidden="true"></div>
 <dialog id="guide" aria-label="How to"><h2 class="ko">이렇게 찍어요</h2>
-  <ol class="steps ko"><li><b>Photo</b><span>사진 찍기</span></li><li><b>Edit</b><span>꾸미기</span></li><li><b>Save</b><span>저장하기</span></li></ol>
-  <p class="ko">폰, 노트북 모두 돼요.<br>Safari나 Chrome에서 열어주세요.</p>
+  <ol class="steps ko"><li><b>Photo</b><span><em>사진 찍기</em><small>카메라를 허용하고 Shoot을 누르면 카운트다운 후 찍혀요. 앨범 사진도 돼요.</small></span></li><li><b>4 cuts</b><span><em>컷 고르기</em><small>4컷, 3컷, 2x2 중에 골라요.</small></span></li><li><b>Wall</b><span><em>벽 바꾸기</em><small>나무, 초록, 노랑 중에 골라요.</small></span></li><li><b>Edit</b><span><em>꾸미기</em><small>글씨, 사진 색, 종이 색을 바꿔요.</small></span></li><li><b>Save</b><span><em>저장하기</em><small>사진이나 릴스용 영상으로 저장해요.</small></span></li></ol>
+  <div class="ko tipbox"><strong>Safari·Chrome으로 여는 법</strong><p>인스타나 카톡 안에서는 촬영과 저장이 막힐 수 있어요.</p>
+   <dl><dt>인스타</dt><dd>위쪽 점 세 개 ⋯ → 외부 브라우저로 열기</dd><dt>카톡</dt><dd>처음 뜨는 창에서 브라우저로 열기</dd><dt>안 되면</dt><dd>주소를 복사해서 Safari나 Chrome 주소창에 붙여넣기</dd></dl>
+   <button type="button" id="copy2">주소 복사하기</button></div>
   <button class="go" id="gclose">시작하기</button></dialog>
 <dialog id="inapp" aria-label="브라우저에서 열어주세요"><h2 class="ko">브라우저에서 열어주세요</h2>
   <p class="ko">그래야 사진을 찍고 저장할 수 있어요.</p>
   <ol class="steps ko" id="insteps"><li><i>1</i><span>화면 위쪽 <em>점 세 개 ⋯</em> 누르기</span></li><li><i>2</i><span><em>외부 브라우저로 열기</em> 누르기</span></li></ol>
   <button class="go" id="kakao" hidden>브라우저로 열기</button>
+  <p class="ko alt">안 되면 주소를 복사해서 Safari나 Chrome 주소창에 붙여넣어 주세요.</p>
   <button class="go" id="copy">주소 복사하기</button>
   <button id="look">그냥 구경할게요</button></dialog>
 <dialog id="ask" aria-label="Photo"><h2>Photo</h2>
@@ -269,8 +279,8 @@ addEventListener('pointerdown',e=>{if(e.isPrimary)drop(e.clientX,e.clientY)},{ca
 addEventListener('click',()=>{if(drops.childElementCount)lift()});
 /* ---------- 안내: 앱 안에서 열린 사람에게만 자동으로 떠요 ---------- */
 const LINK=location.origin+location.pathname;
-$('how').onclick=()=>$('guide').showModal();$('gclose').onclick=()=>$('guide').close();$('look').onclick=()=>$('inapp').close();
-$('copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(LINK);ok=true}catch{const a=document.createElement('textarea');a.value=LINK;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';$('inapp').append(a);a.select();a.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch{}a.remove()}$('copy').textContent=ok?'복사했어요. Safari나 Chrome에 붙여넣기':'복사가 안 돼요. 위 방법으로 열어주세요'};
+$('how').onclick=()=>{$('guide').showModal();$('guide').scrollTop=0};$('gclose').onclick=()=>$('guide').close();$('look').onclick=()=>$('inapp').close();
+for(const id of['copy','copy2'])$(id).onclick=async()=>{const box=$(id).closest('dialog');let ok=false;try{await navigator.clipboard.writeText(LINK);ok=true}catch{const a=document.createElement('textarea');a.value=LINK;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';box.append(a);a.select();a.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch{}a.remove()}$(id).textContent=ok?'복사했어요. Safari나 Chrome에 붙여넣기':'복사가 안 돼요. 위 방법으로 열어주세요'};
 if(/KAKAOTALK/i.test(navigator.userAgent)){$('insteps').hidden=true;$('kakao').hidden=false;$('kakao').style.marginTop='20px';$('kakao').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(LINK)}}
 if(/Instagram|Barcelona|KAKAOTALK|FBAN|FBAV/i.test(navigator.userAgent))$('inapp').showModal();
 /* ---------- 시작: 예시 사진으로 한 번 뽑아 보여줘요 ---------- */
