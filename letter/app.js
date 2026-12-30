@@ -186,7 +186,7 @@ function draw() {
   for (const b of $('ages').children) b.setAttribute('aria-pressed', b.textContent === ag.value.trim());
   $('unphoto').hidden = !photo;
   $('pick').textContent = photo ? '다른 사진으로' : '사진 붙이기';
-  try { localStorage.setItem('letter-v1', JSON.stringify([nm.value, ag.value, Object.fromEntries(Object.keys(BASE).map(k => [k, $(k).value]))])); } catch {}
+  try { localStorage.setItem('letter-v2', JSON.stringify([nm.value, ag.value, Object.fromEntries(Object.keys(BASE).map(k => [k, $(k).value]))])); } catch {}
 }
 
 /* ---------- 저장 ---------- */
@@ -297,6 +297,7 @@ $('unphoto').onclick = () => { photo = null; draw(); };
 $('pdf').onclick = () => save('pdf');
 $('png').onclick = () => save('png');
 $('close').onclick = () => $('dlg').close();
-try { const v = JSON.parse(localStorage.getItem('letter-v1')); if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => !kept(k)); } } catch {}
+try { const old = JSON.parse(localStorage.getItem('letter-v1'));   // 예전 기본 이름(지민)이 남아 있으면 무시
+  const v = JSON.parse(localStorage.getItem('letter-v2')) || (old && old[0] !== '지민' ? old : null); if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => !kept(k)); } } catch {}
 draw();
 }
