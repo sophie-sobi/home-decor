@@ -9,6 +9,7 @@ function draw() {
   $('msg').textContent = skipped ? '한글, 영어, 숫자와 ♡ 🍀 >ㅇ< 만 손글씨로 쓸 수 있어요.' : '';
   $('agey').textContent = (form.y1.trim() || '2027') + '년';   // 여러 명에게 보낼 때: 2027년에도 천년만년
   for (const b of $('ages').children) b.setAttribute('aria-pressed', b.textContent === ag.value.trim());
+  $('ageown').setAttribute('aria-pressed', ![...$('ages').children].some(b => b.textContent === ag.value.trim()));
   $('unphoto').hidden = !photo;
   $('pick').textContent = photo ? '다른 사진으로' : '사진 붙이기';
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
@@ -34,7 +35,9 @@ $('marks').onclick = e => {                   // 그림 넣기: 마지막으로 
   const f = field || $('t4'), p = f.selectionStart ?? f.value.length, m = e.target.dataset.m;
   f.value = (f.value.slice(0, p) + m + f.value.slice(f.selectionEnd ?? p)).slice(0, 22); f.focus(); f.setSelectionRange(p + m.length, p + m.length); draw();
 };
-$('ages').onclick = e => { if (e.target.tagName === 'BUTTON') { ag.value = e.target.textContent; draw(); } };
+$('ages').onclick = e => {
+  if (e.target.id === 'ageown') { ag.value = ''; draw(); ag.focus(); return; }   // 직접 쓰기: 칸을 비우고 바로 입력
+  if (e.target.tagName === 'BUTTON') { ag.value = e.target.textContent; draw(); } };
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) { mode = b.dataset.mode; draw(); } };
 $('bgs').innerHTML = Object.keys(BG).map(id => `<button type="button" data-bg="${id}"><i>${id === 'photo' ? '<b>+</b>' : svgOf(backdrop(id, 372, 372), 0, 0, 372, 372)}</i>${BG[id].name}</button>`).join('');
 let wantBack = false;                         // '내 사진' 배경은 사진이 없으면 먼저 고르게

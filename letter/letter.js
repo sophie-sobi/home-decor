@@ -127,7 +127,7 @@ function whole(id, y, color) {                // 한 줄 전체: 안 바꿨으�
   return put(w.items, [k, 0, 0, k, x, (y + 50) * (1 - k)]);
 }
 function build() {
-  const O = LETTER.original, L = LETTER.lines, name = form.name.trim(), age = form.age.trim();
+  const O = LETTER.original, L = LETTER.lines, name = form.name.trim(), age = form.age.trim().replace(/^(\d{1,3})$/, '$1살');   // 숫자만 쓰면 '살' 붙이기
   skipped = false;
   // 1줄: to. 2027 이름
   let s = [at(L.to, GREEN)], x = 687;
