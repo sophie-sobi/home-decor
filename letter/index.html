@@ -88,22 +88,22 @@ body:not(.plain) .tape,body:not(.plain) .sheet [data-sticker]{display:none}body:
 <section class="card">
 <div class="row" style="margin-top:0"><label class="pick"><span id="pick">사진 붙이기</span><input type="file" id="photo" accept="image/*"></label><button type="button" id="unphoto" hidden>사진 떼기</button></div>
 <small>사진은 내 기기 안에서만 쓰이고 어디에도 올라가지 않아요.</small>
-<div class="row save"><button type="button" id="link">봉투에 담아 보내기</button><button type="button" id="pdf">PDF 저장</button><button type="button" id="png">이미지 저장</button></div>
+<div class="row save"><button type="button" id="link">친구한테 보내기</button><button type="button" id="pdf">PDF 저장</button><button type="button" id="png">이미지 저장</button></div>
 <p id="msg" role="status"></p>
 <i data-sticker="heart" style="right:-8px;top:-24px;animation-delay:-.8s"></i>
 </section>
 </main>
 <dialog id="dlg"><b>이미지를 길게 눌러 저장하세요</b><img id="big" alt="완성된 손편지"><button type="button" id="close">닫기</button></dialog>
-<dialog id="linkdlg"><b>편지를 봉투에 담았어요</b>
-<p>링크를 받은 사람이 봉투를 누르면 편지가 펼쳐져요.</p>
+<dialog id="linkdlg"><b id="who">편지를 봉투에 담았어요</b>
+<p>지금 보이는 편지가 그대로 가요. 친구가 봉투를 누르면 펼쳐져요.</p>
 <input type="text" id="url" readonly aria-label="편지 링크">
-<div class="row save"><button type="button" id="share">보내기</button><button type="button" id="copy">링크 복사</button></div>
+<div class="row save"><button type="button" id="share">친구한테 보내기</button><button type="button" id="copy">링크 복사</button></div>
 <p id="copied" role="status"></p>
 <small id="nophoto" hidden>사진은 링크에 담을 수 없어서 빠져요. 사진까지 보내려면 이미지로 저장해 주세요.</small>
 <small>링크를 가진 사람은 누구나 편지를 볼 수 있어요.</small>
 <div class="row"><a class="pick" id="peek" target="_blank" rel="noopener">미리 열어보기</a><button type="button" id="linkclose">닫기</button></div></dialog>
-<script src="letter-data.js?v=12311621"></script>
-<script src="strokes.js?v=12311621"></script>
-<script src="letter.js?v=12311621"></script>
-<script src="app.js?v=12311621"></script>
+<script src="letter-data.js?v=12311623"></script>
+<script src="strokes.js?v=12311623"></script>
+<script src="letter.js?v=12311623"></script>
+<script src="app.js?v=12311623"></script>
 </body></html>

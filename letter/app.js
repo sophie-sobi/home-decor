@@ -66,6 +66,7 @@ $('close').onclick = () => $('dlg').close();
 $('link').onclick = () => {
   const url = new URL('to/', location.href.split(/[?#]/)[0]).href + '#' + packLetter();
   $('url').value = url; $('peek').href = url;
+  $('who').textContent = form.name.trim() ? `'${form.name.trim()}'에게 보낼 편지예요` : '편지를 봉투에 담았어요';
   $('nophoto').hidden = !photo; $('share').hidden = !navigator.share; $('copied').textContent = '';
   $('linkdlg').showModal();
 };
