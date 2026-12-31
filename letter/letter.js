@@ -190,7 +190,7 @@ function build() {
   };
   scene = [...backdrop(back, PW, PH), ...put([
     { d: rect(16, 20, W, ph), color: BG[back].shade }, { d: rect(0, 0, W, ph), color: '#ffffff' }, ...s,
-    ...[0, 1, 2, 3, 4].flatMap(i => [{ d: rect(W / 2 - 125 + i * 50, -34, 25, 68), color: '#8fd3bb' }, { d: rect(W / 2 - 100 + i * 50, -34, 25, 68), color: '#b9e6d5' }]),
+    ...[0, 1, 2, 3, 4].flatMap(i => [{ d: rect(W / 2 - 125 + i * 50, -34, 25, 68), color: (BG[back].tape || ['#8fd3bb'])[0] }, { d: rect(W / 2 - 100 + i * 50, -34, 25, 68), color: (BG[back].tape || [0, '#b9e6d5'])[1] }]),
     ...st('clover', W - 34, 26, .95, .15), ...st('face', 40, ph - 30, 1.05, -.12)], m)];
 }
 
@@ -202,7 +202,7 @@ const BG = {
   yellow: { name: '노랑 체크', check: ['#fffbe6', '#fff0b3', '#ffe288'], shade: '#d9bd62' },
   sky: { name: '하늘 체크', check: ['#f3faff', '#cfe8fa', '#a9d5f3'], shade: '#7fb0d1' },
   heart: { name: '하트', base: '#ffe4db', mark: 'heart', ink: '#f79c80', shade: '#dfae9d' },
-  clover: { name: '클로버', base: '#dcf3e6', mark: 'clover', ink: '#6dbd9f', shade: '#9ecab4' },
+  clover: { name: '클로버', base: '#dcf3e6', mark: 'clover', ink: '#6dbd9f', shade: '#9ecab4', tape: ['#ffa98c', '#ffd0be'] },
   night: { name: '연말 밤', base: '#123f4a', shade: '#0a2830' },
   photo: { name: '내 사진', shade: '#3b3b3b' },
   white: { name: '흰색', shade: '#dddddd' }
