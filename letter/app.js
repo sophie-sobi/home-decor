@@ -7,6 +7,7 @@ function draw() {
   paint($('paper'));
   document.body.classList.toggle('plain', bg[mode] === 'white');
   $('msg').textContent = skipped ? '한글, 영어, 숫자와 ♡ 🍀 >ㅇ< 만 손글씨로 쓸 수 있어요.' : '';
+  $('agey').textContent = (form.y1.trim() || '2027') + '년';   // 여러 명에게 보낼 때: 2027년에도 천년만년
   for (const b of $('ages').children) b.setAttribute('aria-pressed', b.textContent === ag.value.trim());
   $('unphoto').hidden = !photo;
   $('pick').textContent = photo ? '다른 사진으로' : '사진 붙이기';
