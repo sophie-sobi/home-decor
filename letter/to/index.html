@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>편지가 도착했어요</title>
+<meta name="description" content="봉투를 눌러서 열어보세요.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="편지가 도착했어요"><meta property="og:description" content="봉투를 눌러서 열어보세요."><meta property="og:image" content="https://sophie-sobi.github.io/home-decor/letter/to/og-open.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--teal:#147d69;--deep:#0b5547;--coral:#e6552d;--mint:#cdeedd}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--deep);font:400 18px/1.5 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip;background:#fff6cf}
+#back{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:30px;padding:24px 16px}
+h1,.hint{margin:0;background:#fff;border:4px solid var(--teal);border-radius:28px 20px 30px 18px/20px 30px 18px 28px}
+h1{padding:12px 20px 6px;rotate:-1.2deg;width:min(80vw,340px)}h1 svg{display:block;width:100%}h1 span{position:absolute;opacity:0}
+.hint{padding:4px 18px;border-width:3px;font-size:19px}
+#env{appearance:none;border:0;padding:0;background:none;cursor:pointer;position:relative;width:min(84vw,420px);aspect-ratio:1.42;perspective:900px;filter:drop-shadow(0 12px 14px #0003);animation:sway 2.4s ease-in-out infinite}
+#env:focus-visible{outline:4px solid #5cc4a5;outline-offset:8px;border-radius:12px}
+#env>*{position:absolute}
+.inside{inset:0;background:#6fbfa4;border-radius:12px}
+#mini{left:9%;top:6%;width:82%;height:auto;background:#fff;border-radius:4px;transition:transform .75s .45s cubic-bezier(.3,1.3,.5,1);visibility:hidden}
+.open #mini{visibility:visible}.open h1{opacity:0;transition:opacity .3s}
+.crop{inset:-120% 0 0;overflow:hidden;border-radius:0 0 12px 12px}.crop #mini{position:absolute;top:57.5%}
+.pocket{inset:0;width:100%;height:100%}
+.flap{inset:0 0 auto;height:62%;transform-origin:top;transition:transform .5s ease-in;transform-style:preserve-3d}.flap svg{width:100%;height:100%;display:block}
+.seal{left:50%;top:46%;width:17%;aspect-ratio:1;margin-left:-8.5%;background:#fff;border-radius:50%;padding:3%;display:grid;place-items:center;box-shadow:0 3px 6px #0003;transition:opacity .2s,transform .2s}.seal svg{width:100%;height:100%}
+.to{left:12%;right:12%;bottom:5%;height:22%}.to svg{width:100%;height:100%}
+.open #env{animation:none}.open .flap{transform:rotateX(180deg);z-index:0}.open .seal{opacity:0;transform:scale(1.6)}.open #mini{transform:translateY(-52%)}.open .hint{visibility:hidden}
+.done #cover{display:none}#letter{display:none}
+#cover{display:grid;justify-items:center;gap:30px}
+.done #letter{display:grid;justify-items:center;gap:22px;animation:rise .6s cubic-bezier(.3,1.3,.5,1)}
+#paper{display:block;width:min(92vw,560px,calc((100svh - 130px)*var(--ar,.8)));height:auto;background:#fff;border:6px solid #fff;border-radius:14px;box-shadow:0 14px 34px #0004}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.row a,.row button,dialog button{font:400 19px Jua,sans-serif;min-height:54px;padding:6px 22px;border:3px solid var(--teal);border-radius:24px 20px 26px 18px/20px 26px 18px 24px;background:#fff;color:var(--deep);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.row a{background:var(--coral);border-color:var(--coral);color:#fff}
+#msg:not(:empty){margin:0;background:#fff;padding:4px 14px;border-radius:12px;color:#b93a14}#msg:empty{display:none}
+#lost{background:#fff;border:4px solid var(--teal);border-radius:24px;padding:22px;text-align:center;max-width:340px}
+dialog{border:4px solid var(--teal);border-radius:24px;padding:16px;max-width:min(92vw,480px);color:var(--deep)}dialog img{width:100%;display:block;margin:10px 0}dialog b{font-weight:400}
+.pop{position:fixed;bottom:-60px;z-index:9;pointer-events:none;animation:up 1.9s var(--d) ease-out both}.pop svg{display:block;width:100%}
+@keyframes up{to{transform:translateY(-95vh) rotate(var(--r));opacity:0}}
+@keyframes sway{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg;translate:0 -6px}}
+@keyframes rise{from{transform:translateY(60px) scale(.72);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg id="back" viewBox="0 0 1240 1754" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<main>
+<div id="cover">
+<h1 id="title"><span>편지가 도착했어요</span></h1>
+<button type="button" id="env" aria-label="편지 봉투 열기">
+<i class="inside"></i>
+<i class="flap" id="flap"><svg viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M1.5 0H98.5Q100 0 99 2L53 59Q50 62 47 59L1 2Q0 0 1.5 0Z" fill="#a5dcc7"/></svg></i>
+<i class="crop"><svg id="mini"></svg></i>
+<svg class="pocket" viewBox="0 0 142 100" preserveAspectRatio="none"><path d="M0 4L62 55Q71 62 80 55L142 4V92Q142 100 134 100H8Q0 100 0 92Z" fill="#8fd3bb"/><path d="M3 98L60 53M139 98L82 53" stroke="#78c2a8" stroke-width="1.2" fill="none"/></svg>
+<i class="flap" id="flapfront"><svg viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M1.5 0H98.5Q100 0 99 2L53 59Q50 62 47 59L1 2Q0 0 1.5 0Z" fill="#b9e6d5" stroke="#8fcdb7" stroke-width=".6"/></svg></i>
+<i class="seal" data-sticker="heart"></i>
+<i class="to" id="to"></i>
+</button>
+<p class="hint">봉투를 눌러보세요</p>
+</div>
+<div id="letter">
+<svg id="paper" role="img" aria-label="손편지"></svg>
+<div class="row"><button type="button" id="png">이미지로 간직하기</button><a href="../">나도 편지 쓰기</a></div>
+<p id="msg" role="status"></p>
+</div>
+<div id="lost" hidden><p>편지를 찾을 수 없어요.<br>링크가 중간에 잘렸는지 확인해 주세요.</p><div class="row"><a href="../">새 편지 쓰기</a></div></div>
+</main>
+<dialog id="dlg"><b>이미지를 길게 눌러 저장하세요</b><img id="big" alt="받은 손편지"><button type="button" id="close">닫기</button></dialog>
+<script src="../letter-data.js?v=12311621"></script>
+<script src="../strokes.js?v=12311621"></script>
+<script src="../letter.js?v=12311621"></script>
+<script src="open.js?v=12311621"></script>
+</body></html>

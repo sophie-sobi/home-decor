@@ -3,6 +3,7 @@
 <title>이름만 바꾸는 손편지</title>
 <meta name="description" content="이름, 나이, 내용을 바꿔 완성하는 연말 손편지. 사진도 붙이고 A4로 인쇄하세요.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="이름만 바꾸는 손편지"><meta property="og:description" content="이름만 쓰면 삐뚤빼뚤 손편지 완성! 봉투에 담아 보내보세요."><meta property="og:image" content="https://sophie-sobi.github.io/home-decor/letter/og-make.jpg"><meta property="og:url" content="https://sophie-sobi.github.io/home-decor/letter/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{color-scheme:light;--teal:#147d69;--deep:#0b5547;--coral:#e6552d;--mint:#cdeedd;--yellow:#ffe27a;--wob:28px 20px 30px 18px/20px 30px 18px 28px}
@@ -52,6 +53,7 @@ details input[type=text]{height:48px;font-size:19px}input::placeholder{color:#7c
 #bgs svg{display:block;width:100%;height:100%}#bgs b{font:400 30px/1 Jua,sans-serif}
 #bgs button[aria-pressed=true] i{border-color:var(--teal);box-shadow:0 0 0 3px var(--yellow)}
 body:not(.plain) .tape,body:not(.plain) .sheet [data-sticker]{display:none}body:not(.plain) #paper{border:6px solid #fff;border-radius:14px}
+#link{flex-basis:100%}a.pick{text-decoration:none}#url{height:46px;font-size:15px;margin-top:12px;text-overflow:ellipsis}#copied{min-height:27px;margin-top:8px;color:#b93a14}dialog b{font-weight:400;font-size:22px}dialog .save{margin-top:12px}
 </style></head><body>
 <main>
 <h1 id="title"><span>이름만 바꾸는 손편지</span><i data-sticker="clover" style="right:14px;bottom:-16px"></i></h1>
@@ -86,13 +88,22 @@ body:not(.plain) .tape,body:not(.plain) .sheet [data-sticker]{display:none}body:
 <section class="card">
 <div class="row" style="margin-top:0"><label class="pick"><span id="pick">사진 붙이기</span><input type="file" id="photo" accept="image/*"></label><button type="button" id="unphoto" hidden>사진 떼기</button></div>
 <small>사진은 내 기기 안에서만 쓰이고 어디에도 올라가지 않아요.</small>
-<div class="row save"><button type="button" id="pdf">PDF 저장</button><button type="button" id="png">이미지 저장</button></div>
+<div class="row save"><button type="button" id="link">봉투에 담아 보내기</button><button type="button" id="pdf">PDF 저장</button><button type="button" id="png">이미지 저장</button></div>
 <p id="msg" role="status"></p>
 <i data-sticker="heart" style="right:-8px;top:-24px;animation-delay:-.8s"></i>
 </section>
 </main>
 <dialog id="dlg"><b>이미지를 길게 눌러 저장하세요</b><img id="big" alt="완성된 손편지"><button type="button" id="close">닫기</button></dialog>
-<script src="letter-data.js?v=12311528"></script>
-<script src="strokes.js?v=12311528"></script>
-<script src="app.js?v=12311528"></script>
+<dialog id="linkdlg"><b>편지를 봉투에 담았어요</b>
+<p>링크를 받은 사람이 봉투를 누르면 편지가 펼쳐져요.</p>
+<input type="text" id="url" readonly aria-label="편지 링크">
+<div class="row save"><button type="button" id="share">보내기</button><button type="button" id="copy">링크 복사</button></div>
+<p id="copied" role="status"></p>
+<small id="nophoto" hidden>사진은 링크에 담을 수 없어서 빠져요. 사진까지 보내려면 이미지로 저장해 주세요.</small>
+<small>링크를 가진 사람은 누구나 편지를 볼 수 있어요.</small>
+<div class="row"><a class="pick" id="peek" target="_blank" rel="noopener">미리 열어보기</a><button type="button" id="linkclose">닫기</button></div></dialog>
+<script src="letter-data.js?v=12311621"></script>
+<script src="strokes.js?v=12311621"></script>
+<script src="letter.js?v=12311621"></script>
+<script src="app.js?v=12311621"></script>
 </body></html>
