@@ -61,10 +61,11 @@ function hangul(code) {
   else if (mix) d = e ? jamo(c, 8, 2 + r(6), 56, 33) + jamo(mix[0], 0, 41, 64, 63) + side(74, 104, 70) + jamo(e, 30 + r(10), 80, 88 + r(10), 80 + low, 1)
                       : jamo(c, 6, 5 + r(8), 56, 46) + jamo(mix[0], 0, 55, 64, 88) + side(76, 106, 104);
   else {
-    const i = v === 'ㅣ', g = PAIR[c] ? 20 : 0;     // 쌍자음은 자리를 넓게
+    const i = v === 'ㅣ', g = (PAIR[c] ? 20 : 0) + ('ㅓㅕㅔㅖ'.includes(v) ? 8 : 0);     // 쌍자음과 왼쪽으로 뻗는 모음은 자리를 넓게
+    const cw = PAIR[c] ? 20 : 0;                   // 서·저가 시·지처럼 붙어 보이지 않게 자음은 그대로
     const L = (i ? 66 : 57) + g, R = (i ? 76 : 'ㅐㅒㅔㅖ'.includes(v) ? 104 : 95) + g;
-    d = e ? jamo(c, 2, 8 + r(10), 46 + g, 54 + r(6)) + jamo(v, L, r(8), R, 68) + jamo(e, 28 + g / 2 + r(14), 76, 82 + g / 2 + r(14), 76 + low, 1)
-          : jamo(c, 0, 17 + r(14), 47 + g, 80 + r(12)) + jamo(v, L, r(10), R, 102 + r(8));
+    d = e ? jamo(c, 2, 8 + r(10), 46 + cw, 54 + r(6)) + jamo(v, L, r(8), R, 68) + jamo(e, 28 + g / 2 + r(14), 76, 82 + g / 2 + r(14), 76 + low, 1)
+          : jamo(c, 0, 17 + r(14), 47 + cw, 80 + r(12)) + jamo(v, L, r(10), R, 102 + r(8));
     if (g) return { d, w: (i ? (e ? 88 : 78) : 'ㅐㅒㅔㅖ'.includes(v) ? 106 : 98) + g };
   }
   return { d, w: v === 'ㅣ' ? (e ? 88 : 78) : mix ? 108 : 'ㅐㅒㅔㅖ'.includes(v) ? 106 : 98 };
