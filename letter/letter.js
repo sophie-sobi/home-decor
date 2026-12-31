@@ -112,9 +112,13 @@ function word(text, x, y, color, tiny) {            // y = 글자 윗선
 }
 const mul = (a, b) => [a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1], a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3], a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]];
 const put = (items, m) => items.map(o => ({ ...o, m: mul(m, o.m || [1,0,0,1,0,0]) }));
+function bold(items, k) {                      // 줄을 줄여도 선 굵기는 다른 줄과 같게
+  const f = Math.min(1 / k, 1.45);
+  return f <= 1 ? items : items.map(o => o.thin || o.img ? o : o.pen ? { ...o, pen: o.pen * f } : { ...o, fat: 12.5 * (f - 1) / (o.m ? Math.hypot(o.m[0], o.m[1]) : 1) });
+}
 function fit(items, right, x0, y0) {          // 줄이 길면 왼쪽 기준으로 줄이기
   const k = Math.min(1, (1150 - x0) / (right - x0));
-  return put(items, [k, 0, 0, k, x0 * (1 - k), y0 * (1 - k)]);
+  return put(bold(items, k), [k, 0, 0, k, x0 * (1 - k), y0 * (1 - k)]);
 }
 
 const BASE = { y1: '2027', y2: '2026', call: '', t2: '올해 수고 많았어', t3: '우리 항상 건강하고,', t4: '행복하쟈 🍀', t5: '에도 천년만년', t6: '♡Forever♡', t7: '완조니 알라뷰 >ㅇ<' };
@@ -125,7 +129,7 @@ function whole(id, y, color) {                // 한 줄 전체: 안 바꿨으�
   if (kept(id)) return id === 't7' ? [at(o, GREEN), at(L.blush, RED)] : [at(o, color)];
   const w = word(val(id), 0, y, color), k = Math.min(1, 1040 / (w.w || 1)), mid = (o.b[0] + o.b[2]) / 2;
   const x = Math.max(105, Math.min(mid - w.w * k / 2, 1145 - w.w * k));
-  return put(w.items, [k, 0, 0, k, x, (y + 50) * (1 - k)]);
+  return put(bold(w.items, k), [k, 0, 0, k, x, (y + 50) * (1 - k)]);
 }
 function build() {
   const O = LETTER.original, L = LETTER.lines, name = form.name.trim(), age = form.age.trim().replace(/^(\d{1,3})$/, '$1살');   // 숫자만 쓰면 '살' 붙이기
@@ -146,7 +150,7 @@ function build() {
   shift = end - O.call.b[2] + 4;
   if (val('y2')) {
     row.push(at(L.caret, GREEN, shift));
-    if (kept('y2')) row.push(at(L.small, GREEN, shift));
+    if (kept('y2')) row.push({ ...at(L.small, GREEN, shift), thin: 1 });
     else { const k = .42, w = word(val('y2'), 0, 0, GREEN, true); row.push(...put(w.items.map(o => ({ ...o, pen: o.pen * 1.75 })), [k, 0, 0, k, 466 + shift, 294])); }
   } else shift -= 40;
   if (kept('t2')) { row.push(at(L.l2, GREEN, shift)); end = L.l2.b[2] + shift; }
@@ -255,7 +259,7 @@ function paint(svg) {
     if (o.img) set({ href: o.img.url, x: o.x, y: o.y, width: o.w, height: o.h, preserveAspectRatio: 'none', transform: `matrix(${(o.m || [1,0,0,1,0,0]).join(' ')})` });
     else {
       set({ d: o.d, transform: `matrix(${(o.m || [1,0,0,1,0,0]).join(' ')})` });
-      set(o.pen ? { fill: 'none', stroke: o.color, 'stroke-width': o.pen, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: o.color, 'fill-rule': 'evenodd' });
+      set(o.pen ? { fill: 'none', stroke: o.color, 'stroke-width': o.pen, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: o.color, 'fill-rule': 'evenodd', ...(o.fat && { stroke: o.color, 'stroke-width': o.fat, 'stroke-linejoin': 'round' }) });
     }
     return e;
   }));
@@ -270,7 +274,7 @@ function toPNG() {
     if (o.m) g.transform(...o.m);
     if (o.img) { g.drawImage(o.img.canvas, o.x, o.y, o.w, o.h); continue; }
     const p = new Path2D(o.d);
-    if (o.pen) { g.strokeStyle = o.color; g.lineWidth = o.pen; g.stroke(p); } else { g.fillStyle = o.color; g.fill(p, 'evenodd'); }
+    if (o.pen) { g.strokeStyle = o.color; g.lineWidth = o.pen; g.stroke(p); } else { g.fillStyle = o.color; g.fill(p, 'evenodd'); if (o.fat) { g.strokeStyle = o.color; g.lineWidth = o.fat; g.stroke(p); } }
   }
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
@@ -282,9 +286,9 @@ function toPDF() {                            // 글씨는 벡터로 들어가�
     s += 'q ';
     if (o.m) s += o.m.map(n).join(' ') + ' cm ';
     if (o.img) { s += `${n(o.w)} 0 0 ${n(-o.h)} ${n(o.x)} ${n(o.y + o.h)} cm /P Do Q\n`; continue; }
-    s += o.pen ? `${rgb(o.color)} RG ${n(o.pen)} w ` : `${rgb(o.color)} rg `;
+    s += o.pen ? `${rgb(o.color)} RG ${n(o.pen)} w ` : `${rgb(o.color)} rg ` + (o.fat ? `${rgb(o.color)} RG ${n(o.fat)} w ` : '');
     s += o.d.replace(/([MLCZ])([^MLCZ]*)/g, (_, c, a) => a.trim() + ' ' + { M: 'm', L: 'l', C: 'c', Z: 'h' }[c] + ' ');
-    s += (o.pen ? 'S' : 'f*') + ' Q\n';
+    s += (o.pen ? 'S' : o.fat ? 'B*' : 'f*') + ' Q\n';
   }
   const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
     `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 ${PT}]/Contents 4 0 R/Resources<<${pic ? '/XObject<</P 5 0 R>>' : ''}>>>>`,
