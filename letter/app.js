@@ -67,7 +67,11 @@ $('link').onclick = () => {
   const url = new URL('to/', location.href.split(/[?#]/)[0]).href + '#' + packLetter();
   $('url').value = url; $('peek').href = url;
   $('who').textContent = form.name.trim() ? `'${form.name.trim()}'에게 보낼 편지예요` : '편지를 봉투에 담았어요';
-  $('nophoto').hidden = !photo; $('share').hidden = !navigator.share; $('copied').textContent = '';
+  const back = photo && bg.talk === 'photo';
+  $('photowhy').textContent = back ? '친구가 받는 봉투에는 사진 배경이 안 들어가고 노랑 체크로 바뀌어요. 사진까지 보내려면 이미지로 저장해서 카톡으로 보내주세요.' : '친구가 받는 봉투에는 글과 배경만 들어가요. 사진까지 보내려면 이미지로 저장해서 카톡으로 보내주세요.';
+  $('what').textContent = (photo ? '사진만 빼고 그대로 가요.' : '지금 보이는 편지가 그대로 가요.') + ' 친구가 봉투를 누르면 펼쳐져요.';
+  $('photostep').hidden = !photo; $('linkstep').hidden = !!photo;
+  $('share').hidden = !navigator.share; $('copied').textContent = '';
   $('linkdlg').showModal();
 };
 $('share').onclick = async () => {
@@ -80,7 +84,9 @@ $('copy').onclick = async () => {
   catch { $('url').focus(); $('url').select(); try { ok = document.execCommand('copy'); } catch {} }
   $('copied').textContent = ok ? '복사했어요! 카톡에 붙여넣어 주세요.' : '위 링크를 길게 눌러 복사해 주세요.';
 };
-$('linkclose').onclick = () => $('linkdlg').close();
+for (const b of document.querySelectorAll('.linkclose')) b.onclick = () => $('linkdlg').close();
+$('nophoto').onclick = () => { $('photostep').hidden = true; $('linkstep').hidden = false; $('share').hidden ? $('copy').focus() : $('share').focus(); };
+$('photosave').onclick = () => { $('linkdlg').close(); save('png'); };
 try {
   const v = JSON.parse(sessionStorage.getItem('letter-v2'));   // 새로고침에만 남고, 새로 들어오면 소피부터
   if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => $(k).value.trim() !== BASE[k]);
