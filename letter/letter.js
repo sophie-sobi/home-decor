@@ -139,7 +139,7 @@ function build() {
   let row = [], end = O.name2.b[2], shift = 0;
   if (name === '소희') row.push(at(O.name2, GREEN));
   else if (name) { const w = word(name, 105, 366, GREEN); row.push(...w.items); end = w.end; }
-  const last = name.charCodeAt(name.length - 1) - 0xAC00, call = val('call') || (/(님|쌤|엄마|아빠)$/.test(name) ? ',' : last >= 0 && last < 11172 && last % 28 ? '아' : '야');
+  const last = name.charCodeAt(name.length - 1) - 0xAC00, call = val('call') || (/^우리$|..네$|(님|쌤|엄마|아빠|할머니|할아버지|할미|할비|이모|고모|삼촌|이모부|고모부|숙모|선배|교수|사장|대표|부장|차장|과장|대리|팀장|모두|모두들|다들|여러분|분들|가족|식구들|부부|팀|에게|께)$/.test(name) ? ',' : last >= 0 && last < 11172 && last % 28 ? '아' : '야');
   if (call === '야') { const dx = end - O.name2.b[2]; row.push(at(O.call, GREEN, dx)); end = O.call.b[2] + dx; }
   else { const w = word(call, end + 14, 366, GREEN); row.push(...w.items); end = w.end; }
   shift = end - O.call.b[2] + 4;
