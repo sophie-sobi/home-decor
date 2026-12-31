@@ -13,7 +13,7 @@ function draw() {
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
   for (const b of $('bgs').children) b.setAttribute('aria-pressed', b.dataset.bg === bg[mode]);
   $('pdf').hidden = mode !== 'a4'; $('link').hidden = mode === 'a4';
-  try { localStorage.setItem('letter-v2', JSON.stringify([nm.value, ag.value, Object.fromEntries(Object.keys(BASE).map(k => [k, $(k).value])), { mode, bg }])); } catch {}
+  try { sessionStorage.setItem('letter-v2', JSON.stringify([nm.value, ag.value, Object.fromEntries(Object.keys(BASE).map(k => [k, $(k).value])), { mode, bg }])); } catch {}
 }
 
 {
@@ -81,8 +81,9 @@ $('copy').onclick = async () => {
   $('copied').textContent = ok ? '복사했어요! 카톡에 붙여넣어 주세요.' : '위 링크를 길게 눌러 복사해 주세요.';
 };
 $('linkclose').onclick = () => $('linkdlg').close();
-try { const old = JSON.parse(localStorage.getItem('letter-v1'));   // 예전 기본 이름(지민)이 남아 있으면 무시
-  const v = JSON.parse(localStorage.getItem('letter-v2')) || (old && old[0] !== '지민' ? old : null); if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => $(k).value.trim() !== BASE[k]);
+try {
+  const v = JSON.parse(sessionStorage.getItem('letter-v2'));   // 새로고침에만 남고, 새로 들어오면 소피부터
+  if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => $(k).value.trim() !== BASE[k]);
     if (v[3]) { if (v[3].mode === 'a4') mode = 'a4'; for (const k in bg) if (BG[v[3].bg?.[k]] && v[3].bg[k] !== 'photo') bg[k] = v[3].bg[k]; } } } catch {}
 draw();
 }
