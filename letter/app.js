@@ -17,9 +17,9 @@ function draw() {
 }
 
 {
-  const a = word('이름만 바꾸는', 10, 12, GREEN), b = word('손편지', 10, 150, RED);
+  const a = word('마음 전하는', 10, 12, GREEN), b = word('왼손 편지', 10, 150, RED);
   const face = LETTER.stickers.heart[0][1], k = 1.05;
-  $('title').insertAdjacentHTML('beforeend', svgOf([...a.items, ...b.items, { d: face.d, color: RED, m: [k, 0, 0, k, b.end + 34 - face.b[0] * k, 156 - face.b[1] * k] }], 0, 0, a.end + 14, 275));
+  $('title').insertAdjacentHTML('beforeend', svgOf([...a.items, ...b.items, { d: face.d, color: RED, m: [k, 0, 0, k, b.end + 34 - face.b[0] * k, 156 - face.b[1] * k] }], 0, 0, Math.max(a.end, b.end + 34 + (face.b[2] - face.b[0]) * k) + 14, 275));
 }
 stickers();
 
