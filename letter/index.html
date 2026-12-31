@@ -36,7 +36,7 @@ small{display:block;font-size:15px;margin-top:10px;color:#3d7267}
 @keyframes wig{from{rotate:-9deg}to{rotate:9deg}}
 .pop{position:fixed;bottom:-60px;z-index:9;pointer-events:none;animation:up 1.9s var(--d) ease-out both}.pop svg{display:block;width:100%}
 @keyframes up{to{transform:translateY(-95vh) rotate(var(--r));opacity:0}}
-@media(min-width:820px){main{grid-template:auto auto auto 1fr/minmax(0,390px) minmax(0,1fr);gap:22px 64px;padding-top:44px}.sheet{position:sticky;top:20px;align-self:start;grid-area:1/2/5/3;justify-self:center;width:min(100%,calc((100vh - 110px)*.707))}}
+@media(min-width:820px){main{grid-template:auto auto auto auto 1fr/minmax(0,390px) minmax(0,1fr);gap:22px 64px;padding-top:44px}.sheet{position:sticky;top:20px;align-self:start;grid-area:1/2/6/3;justify-self:center;width:min(100%,calc((100vh - 110px)*var(--ar,.8)))}}
 dialog{border:4px solid var(--teal);border-radius:var(--wob);padding:16px;max-width:min(92vw,480px);color:var(--deep)}dialog img{width:100%;border:2px solid var(--mint);display:block;margin:10px 0}dialog::backdrop{background:#0b3d33b0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 details.card{padding:0 18px}details[open]{padding-bottom:18px}
@@ -44,6 +44,14 @@ summary{cursor:pointer;font-size:21px;min-height:58px;display:flex;align-items:c
 summary::after{content:"";width:12px;height:12px;border:solid var(--teal);border-width:0 4px 4px 0;border-radius:3px;rotate:45deg;margin:-6px 6px 0}details[open] summary::after{rotate:225deg;margin-top:6px}
 .duo.even{grid-template-columns:1fr 1fr;margin-bottom:12px}.line{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;margin-top:8px}.line label{margin:0;font-size:16px}
 details input[type=text]{height:48px;font-size:19px}input::placeholder{color:#7c9a92}#marks #reset{margin-left:auto;background:var(--mint)}
+#modes button{flex:1;padding:4px 8px}#modes button[aria-pressed=true]{background:var(--yellow)}
+.lab{margin:14px 0 6px 4px}
+#bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+#bgs button{flex-direction:column;gap:4px;border:0;background:none;padding:0;font-size:14px;color:var(--deep)}
+#bgs i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid #cfe3dc;background:var(--mint)}
+#bgs svg{display:block;width:100%;height:100%}#bgs b{font:400 30px/1 Jua,sans-serif}
+#bgs button[aria-pressed=true] i{border-color:var(--teal);box-shadow:0 0 0 3px var(--yellow)}
+body:not(.plain) .tape,body:not(.plain) .sheet [data-sticker]{display:none}body:not(.plain) #paper{border:6px solid #fff;border-radius:14px}
 </style></head><body>
 <main>
 <h1 id="title"><span>이름만 바꾸는 손편지</span><i data-sticker="clover" style="right:14px;bottom:-16px"></i></h1>
@@ -57,6 +65,11 @@ details input[type=text]{height:48px;font-size:19px}input::placeholder{color:#7c
 </section>
 <section class="sheet"><i class="tape"></i><svg id="paper" viewBox="0 0 1240 1754" role="img" aria-label="손편지 미리보기"></svg>
 <i data-sticker="face" style="left:-8px;bottom:-14px;animation-delay:-1.5s"></i></section>
+<section class="card">
+<div class="row" id="modes" style="margin-top:0"><button type="button" data-mode="talk">카톡으로 보내기</button><button type="button" data-mode="a4">A4로 인쇄하기</button></div>
+<p class="lab">배경</p>
+<div id="bgs"></div>
+</section>
 <details class="card" id="more">
 <summary>내용도 바꾸기</summary>
 <div class="duo even"><div><label for="y1">맞이하는 해</label><input type="text" inputmode="numeric" id="y1" maxlength="4" autocomplete="off"></div><div><label for="y2">지나간 해</label><input type="text" inputmode="numeric" id="y2" maxlength="4" autocomplete="off"></div></div>
@@ -79,7 +92,7 @@ details input[type=text]{height:48px;font-size:19px}input::placeholder{color:#7c
 </section>
 </main>
 <dialog id="dlg"><b>이미지를 길게 눌러 저장하세요</b><img id="big" alt="완성된 손편지"><button type="button" id="close">닫기</button></dialog>
-<script src="letter-data.js"></script>
-<script src="strokes.js"></script>
-<script src="app.js"></script>
+<script src="letter-data.js?v=12311528"></script>
+<script src="strokes.js?v=12311528"></script>
+<script src="app.js?v=12311528"></script>
 </body></html>

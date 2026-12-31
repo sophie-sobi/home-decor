@@ -3,6 +3,8 @@ const GREEN = '#147d69', RED = '#e6552d', W = 1240, H = 1754;
 const $ = id => document.getElementById(id);
 const nm = $('name'), ag = $('age'), msg = $('msg');
 let photo = null, scene = [];
+let mode = 'talk', PW = 1240, PH = 1550;      // 완성 크기: 카톡 4:5, 인쇄 A4
+const bg = { talk: 'yellow', a4: 'white' };   // 용도마다 고른 배경
 
 /* ---------- 획 → 경로 ---------- */
 let seed = 1;
@@ -158,24 +160,96 @@ function build() {
   if (shift < 0) { row = put(row, [1, 0, 0, 1, -shift / 2, 0]); end -= shift / 2; }
   s.push(...fit(row, end, 120, 1070));
   s.push(...whole('t6', 1182, RED), ...whole('t7', 1376, GREEN));
-  // 사진이 있으면 글씨를 위로 모으고 아래에 붙이기
-  if (photo) {
+  // 사진이 있으면 글씨를 위로 모으고 아래에 붙이기 (사진을 배경으로 쓸 때는 빼고)
+  const back = bg[mode], attach = photo && back !== 'photo';
+  if (attach) {
     s = put(s, [.72, 0, 0, .72, 172, -5]);
     const k = Math.min(860 / photo.w, 540 / photo.h), w = photo.w * k, h = photo.h * k, x = (W - w) / 2, y = 1130 + (540 - h) / 2;
     s.push({ img: photo, x, y, w, h });
     seed = 77;
     s.push({ d: line([[x - 6, y - 4], [x + w + 5, y - 7], [x + w + 7, y + h + 5], [x - 4, y + h + 7], [x - 6, y - 4]]), color: RED, pen: 12 });
   }
-  scene = s;
+  // 편지지를 배경 위에 올리기
+  [PW, PH] = mode === 'talk' ? [1240, 1550] : [W, H];
+  const ph = attach || mode === 'a4' ? H : 1590;  // 카톡용은 아래 빈 곳을 잘라냄
+  if (back === 'white') {
+    const k = Math.min(1, PH / ph);
+    scene = [{ d: rect(0, 0, PW, PH), color: '#ffffff' }, ...put(s, [k, 0, 0, k, (PW - W * k) / 2, (PH - ph * k) / 2])];
+    return;
+  }
+  const k = Math.min((PW - 150) / W, (PH - 150) / ph), t = -.014, c = Math.cos(t) * k, q = Math.sin(t) * k;
+  const m = [c, q, -q, c, PW / 2 - c * W / 2 + q * ph / 2, PH / 2 - q * W / 2 - c * ph / 2];
+  const st = (name, x, y, z, turn) => {           // 모서리 스티커
+    const parts = LETTER.stickers[name], B = parts.map(p => p[1].b), lo = n => Math.min(...B.map(b => b[n])), hi = n => Math.max(...B.map(b => b[n]));
+    const cx = (lo(0) + hi(2)) / 2, cy = (lo(1) + hi(3)) / 2, C = Math.cos(turn) * z, S = Math.sin(turn) * z;
+    return [{ d: circle(x + 5, y + 8, 82), color: BG[back].shade }, { d: circle(x, y, 82), color: '#ffffff' },
+      ...parts.map(([col, p]) => ({ d: p.d, color: col === 'red' ? RED : GREEN, m: [C, S, -S, C, x - C * cx + S * cy, y - S * cx - C * cy] }))];
+  };
+  scene = [...backdrop(back, PW, PH), ...put([
+    { d: rect(16, 20, W, ph), color: BG[back].shade }, { d: rect(0, 0, W, ph), color: '#ffffff' }, ...s,
+    ...[0, 1, 2, 3, 4].flatMap(i => [{ d: rect(W / 2 - 125 + i * 50, -34, 25, 68), color: '#8fd3bb' }, { d: rect(W / 2 - 100 + i * 50, -34, 25, 68), color: '#b9e6d5' }]),
+    ...st('clover', W - 34, 26, .95, .15), ...st('face', 40, ph - 30, 1.05, -.12)], m)];
+}
+
+/* ---------- 배경 ---------- */
+const rect = (x, y, w, h) => `M${f(x)} ${f(y)}L${f(x + w)} ${f(y)}L${f(x + w)} ${f(y + h)}L${f(x)} ${f(y + h)}Z`;
+const circle = (x, y, r) => { const k = r * .5523; return `M${f(x - r)} ${f(y)}C${f(x - r)} ${f(y - k)} ${f(x - k)} ${f(y - r)} ${f(x)} ${f(y - r)}C${f(x + k)} ${f(y - r)} ${f(x + r)} ${f(y - k)} ${f(x + r)} ${f(y)}C${f(x + r)} ${f(y + k)} ${f(x + k)} ${f(y + r)} ${f(x)} ${f(y + r)}C${f(x - k)} ${f(y + r)} ${f(x - r)} ${f(y + k)} ${f(x - r)} ${f(y)}Z`; };
+const star = (x, y, r) => `M${f(x)} ${f(y - r)}C${f(x + r * .12)} ${f(y - r * .3)} ${f(x + r * .3)} ${f(y - r * .12)} ${f(x + r)} ${f(y)}C${f(x + r * .3)} ${f(y + r * .12)} ${f(x + r * .12)} ${f(y + r * .3)} ${f(x)} ${f(y + r)}C${f(x - r * .12)} ${f(y + r * .3)} ${f(x - r * .3)} ${f(y + r * .12)} ${f(x - r)} ${f(y)}C${f(x - r * .3)} ${f(y - r * .12)} ${f(x - r * .12)} ${f(y - r * .3)} ${f(x)} ${f(y - r)}Z`;
+const BG = {
+  yellow: { name: '노랑 체크', check: ['#fffbe6', '#fff0b3', '#ffe288'], shade: '#d9bd62' },
+  sky: { name: '하늘 체크', check: ['#f3faff', '#cfe8fa', '#a9d5f3'], shade: '#7fb0d1' },
+  heart: { name: '하트', base: '#ffe4db', mark: 'heart', ink: '#f79c80', shade: '#dfae9d' },
+  clover: { name: '클로버', base: '#dcf3e6', mark: 'clover', ink: '#6dbd9f', shade: '#9ecab4' },
+  night: { name: '연말 밤', base: '#123f4a', shade: '#0a2830' },
+  photo: { name: '내 사진', shade: '#3b3b3b' },
+  white: { name: '흰색', shade: '#dddddd' }
+};
+let cover = null;
+function backdrop(id, w, h) {
+  const b = BG[id], out = [];
+  if (id === 'photo') {                         // 사진을 화면 비율에 맞춰 가운데로 자르기
+    if (!cover || cover.of !== photo || cover.h !== h) {
+      const c = document.createElement('canvas'), k = Math.max(w / photo.w, h / photo.h); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(photo.canvas, (w - photo.w * k) / 2, (h - photo.h * k) / 2, photo.w * k, photo.h * k);
+      cover = { of: photo, canvas: c, url: c.toDataURL('image/jpeg', .9), w, h };
+    }
+    return [{ img: cover, x: 0, y: 0, w, h }];
+  }
+  if (b.check) {
+    const s = 62; let v = '', z = '', x2 = '';
+    for (let x = 0; x < w; x += s * 2) v += rect(x, 0, Math.min(s, w - x), h);
+    for (let y = 0; y < h; y += s * 2) z += rect(0, y, w, Math.min(s, h - y));
+    for (let x = 0; x < w; x += s * 2) for (let y = 0; y < h; y += s * 2) x2 += rect(x, y, Math.min(s, w - x), Math.min(s, h - y));
+    return [{ d: rect(0, 0, w, h), color: b.check[0] }, { d: v, color: b.check[1] }, { d: z, color: b.check[1] }, { d: x2, color: b.check[2] }];
+  }
+  out.push({ d: rect(0, 0, w, h), color: b.base || '#ffffff' });
+  seed = 4242;
+  if (b.mark) {                                 // 친구가 그린 하트·클로버를 뿌리기
+    const p = LETTER.stickers[b.mark][0][1], cx = (p.b[0] + p.b[2]) / 2, cy = (p.b[1] + p.b[3]) / 2;
+    for (let y = 40, n = 0; y < h + 40; y += 118, n++) for (let x = n % 2 ? 98 : 30; x < w + 60; x += 137) {
+      const t = rnd() * .9, k = .62 + rnd() * .16, C = Math.cos(t) * k, S = Math.sin(t) * k;
+      out.push({ d: p.d, color: b.ink, m: [C, S, -S, C, x - C * cx + S * cy, y - S * cx - C * cy] });
+    }
+  }
+  if (id === 'night') {
+    let snow = '', st = '';
+    for (let y = 34, n = 0; y < h; y += 74, n++) for (let x = n % 2 ? 70 : 24; x < w; x += 92) {
+      const px = x + rnd() * 34, py = y + rnd() * 34;
+      if (rnd() > .22) st += star(px, py, 20 + rnd() * 16); else snow += circle(px, py, 6 + rnd() * 5);
+    }
+    out.push({ d: snow, color: '#e8f4f2' }, { d: st, color: '#ffd96a' });
+  }
+  return out;
 }
 
 function draw() {
   build();
   const NS = 'http://www.w3.org/2000/svg';
+  $('paper').setAttribute('viewBox', `0 0 ${PW} ${PH}`); document.body.style.setProperty('--ar', PW / PH); document.body.classList.toggle('plain', bg[mode] === 'white');
   $('paper').replaceChildren(...scene.map(o => {
     const e = document.createElementNS(NS, o.img ? 'image' : 'path');
     const set = a => { for (const k in a) e.setAttribute(k, a[k]); };
-    if (o.img) set({ href: o.img.url, x: o.x, y: o.y, width: o.w, height: o.h });
+    if (o.img) set({ href: o.img.url, x: o.x, y: o.y, width: o.w, height: o.h, preserveAspectRatio: 'none', transform: `matrix(${(o.m || [1,0,0,1,0,0]).join(' ')})` });
     else {
       set({ d: o.d, transform: `matrix(${(o.m || [1,0,0,1,0,0]).join(' ')})` });
       set(o.pen ? { fill: 'none', stroke: o.color, 'stroke-width': o.pen, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: o.color, 'fill-rule': 'evenodd' });
@@ -186,40 +260,43 @@ function draw() {
   for (const b of $('ages').children) b.setAttribute('aria-pressed', b.textContent === ag.value.trim());
   $('unphoto').hidden = !photo;
   $('pick').textContent = photo ? '다른 사진으로' : '사진 붙이기';
-  try { localStorage.setItem('letter-v2', JSON.stringify([nm.value, ag.value, Object.fromEntries(Object.keys(BASE).map(k => [k, $(k).value]))])); } catch {}
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  for (const b of $('bgs').children) b.setAttribute('aria-pressed', b.dataset.bg === bg[mode]);
+  $('pdf').hidden = mode !== 'a4';
+  try { localStorage.setItem('letter-v2', JSON.stringify([nm.value, ag.value, Object.fromEntries(Object.keys(BASE).map(k => [k, $(k).value])), { mode, bg }])); } catch {}
 }
 
 /* ---------- 저장 ---------- */
 function toPNG() {
-  const c = document.createElement('canvas'), k = 2; c.width = W * k; c.height = H * k;
+  const c = document.createElement('canvas'), k = mode === 'a4' ? 2 : 1.5; c.width = PW * k; c.height = PH * k;
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.lineCap = g.lineJoin = 'round';
   for (const o of scene) {
     g.setTransform(k, 0, 0, k, 0, 0);
-    if (o.img) { g.drawImage(o.img.canvas, o.x, o.y, o.w, o.h); continue; }
     if (o.m) g.transform(...o.m);
+    if (o.img) { g.drawImage(o.img.canvas, o.x, o.y, o.w, o.h); continue; }
     const p = new Path2D(o.d);
     if (o.pen) { g.strokeStyle = o.color; g.lineWidth = o.pen; g.stroke(p); } else { g.fillStyle = o.color; g.fill(p, 'evenodd'); }
   }
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 function toPDF() {                            // 글씨는 벡터로 들어가서 크게 뽑아도 선명함
-  const k = 595.276 / W, PH = 841.89, n = x => +x.toFixed(4);
+  const k = 595.276 / W, PT = 841.89, pic = scene.find(o => o.img)?.img, n = x => +x.toFixed(4);
   const rgb = h => [1, 3, 5].map(i => n(parseInt(h.substr(i, 2), 16) / 255)).join(' ');
-  let s = `${n(k)} 0 0 ${n(-k)} 0 ${PH} cm 1 J 1 j\n`;
+  let s = `${n(k)} 0 0 ${n(-k)} 0 ${PT} cm 1 J 1 j\n`;
   for (const o of scene) {
     s += 'q ';
-    if (o.img) { s += `${n(o.w)} 0 0 ${n(-o.h)} ${n(o.x)} ${n(o.y + o.h)} cm /P Do Q\n`; continue; }
     if (o.m) s += o.m.map(n).join(' ') + ' cm ';
+    if (o.img) { s += `${n(o.w)} 0 0 ${n(-o.h)} ${n(o.x)} ${n(o.y + o.h)} cm /P Do Q\n`; continue; }
     s += o.pen ? `${rgb(o.color)} RG ${n(o.pen)} w ` : `${rgb(o.color)} rg `;
     s += o.d.replace(/([MLCZ])([^MLCZ]*)/g, (_, c, a) => a.trim() + ' ' + { M: 'm', L: 'l', C: 'c', Z: 'h' }[c] + ' ');
     s += (o.pen ? 'S' : 'f*') + ' Q\n';
   }
   const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
-    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 ${PH}]/Contents 4 0 R/Resources<<${photo ? '/XObject<</P 5 0 R>>' : ''}>>>>`,
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 ${PT}]/Contents 4 0 R/Resources<<${pic ? '/XObject<</P 5 0 R>>' : ''}>>>>`,
     `<</Length ${s.length}>>\nstream\n${s}\nendstream`];
-  if (photo) {
-    const j = atob(photo.url.split(',')[1]);
-    objs.push(`<</Type/XObject/Subtype/Image/Width ${photo.w}/Height ${photo.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n${j}\nendstream`);
+  if (pic) {
+    const j = atob(pic.url.split(',')[1]);
+    objs.push(`<</Type/XObject/Subtype/Image/Width ${pic.w}/Height ${pic.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n${j}\nendstream`);
   }
   let out = '%PDF-1.4\n'; const off = [];
   objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -280,6 +357,14 @@ $('marks').onclick = e => {                   // 그림 넣기: 마지막으로 
   f.value = (f.value.slice(0, p) + m + f.value.slice(f.selectionEnd ?? p)).slice(0, 22); f.focus(); f.setSelectionRange(p + m.length, p + m.length); draw();
 };
 $('ages').onclick = e => { if (e.target.tagName === 'BUTTON') { ag.value = e.target.textContent; draw(); } };
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { mode = b.dataset.mode; draw(); } };
+$('bgs').innerHTML = Object.keys(BG).map(id => `<button type="button" data-bg="${id}"><i>${id === 'photo' ? '<b>+</b>' : svgOf(backdrop(id, 372, 372), 0, 0, 372, 372)}</i>${BG[id].name}</button>`).join('');
+let wantBack = false;                         // '내 사진' 배경은 사진이 없으면 먼저 고르게
+$('bgs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.bg === 'photo' && !photo) { wantBack = true; $('photo').click(); return; }
+  bg[mode] = b.dataset.bg; draw();
+};
 $('photo').onchange = e => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image(), url = URL.createObjectURL(file);
@@ -288,16 +373,19 @@ $('photo').onchange = e => {
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
     photo = { canvas: c, url: c.toDataURL('image/jpeg', .92), w: c.width, h: c.height };
+    if (wantBack) bg[mode] = 'photo'; wantBack = false;
     URL.revokeObjectURL(url); draw();
   };
   img.onerror = () => { msg.textContent = '이 사진은 열 수 없어요. JPG나 PNG로 골라 주세요.'; };
   img.src = url; e.target.value = '';
 };
-$('unphoto').onclick = () => { photo = null; draw(); };
+$('unphoto').onclick = () => { photo = null; for (const k in bg) if (bg[k] === 'photo') bg[k] = k === 'a4' ? 'white' : 'yellow'; draw(); };
+document.querySelector('.pick').addEventListener('click', e => { if (e.isTrusted) wantBack = false; });
 $('pdf').onclick = () => save('pdf');
 $('png').onclick = () => save('png');
 $('close').onclick = () => $('dlg').close();
 try { const old = JSON.parse(localStorage.getItem('letter-v1'));   // 예전 기본 이름(지민)이 남아 있으면 무시
-  const v = JSON.parse(localStorage.getItem('letter-v2')) || (old && old[0] !== '지민' ? old : null); if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => !kept(k)); } } catch {}
+  const v = JSON.parse(localStorage.getItem('letter-v2')) || (old && old[0] !== '지민' ? old : null); if (v) { [nm.value, ag.value] = v; for (const k in v[2]) if (k in BASE) $(k).value = v[2][k]; $('more').open = Object.keys(BASE).some(k => !kept(k));
+    if (v[3]) { if (v[3].mode === 'a4') mode = 'a4'; for (const k in bg) if (BG[v[3].bg?.[k]] && v[3].bg[k] !== 'photo') bg[k] = v[3].bg[k]; } } } catch {}
 draw();
 }
