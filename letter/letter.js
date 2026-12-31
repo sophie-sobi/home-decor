@@ -51,13 +51,15 @@ function hangul(code) {
   const c = CHO[code / 588 | 0], v = JUNG[(code % 588) / 28 | 0], e = JONG[code % 28];
   const wide = 'ㅗㅛㅜㅠㅡ'.includes(v), mix = MIX[v], r = n => rnd() * n;
   const low = e === 'ㄴ' ? 26 : 38;           // 받침 ㄴ은 납작하게
+  // ㅚ·ㅟ·ㅢ의 ㅣ는 곧게 (넓은 칸에 맞추면 많이 기울어짐)
+  const side = (x0, x1, y1) => mix[1] === 'ㅣ' ? strokes('~46,0 52,34 48,68 54,100', x0 + 10, r(8), x0 + 17, y1) : jamo(mix[1], x0, r(8), x1, y1);
   let d;
   if (v === 'ㅛ') d = e ? jamo(c, 26 + r(6), 0, 76 + r(6), 28) + jamo(v, 2, 38, 98, 70) + jamo(e, 26 + r(12), 82, 78 + r(12), 82 + low, 1)
                        : jamo(c, 24 + r(6), 0, 76 + r(6), 40) + jamo(v, 2, 54, 98, 104);
   else if (wide) d = e ? jamo(c, 24 + r(8), 0, 78 + r(8), 34) + jamo(v, 2, 42, 98, 66) + jamo(e, 26 + r(12), 78, 78 + r(12), 78 + low, 1)
                   : jamo(c, 20 + r(8), 0, 80 + r(8), 47) + jamo(v, 2, 56, 98, 100);
-  else if (mix) d = e ? jamo(c, 8, 2 + r(6), 56, 33) + jamo(mix[0], 0, 41, 64, 63) + jamo(mix[1], 74, r(8), 104, 70) + jamo(e, 30 + r(10), 80, 88 + r(10), 80 + low, 1)
-                      : jamo(c, 6, 5 + r(8), 56, 46) + jamo(mix[0], 0, 55, 64, 88) + jamo(mix[1], 76, r(8), 106, 104);
+  else if (mix) d = e ? jamo(c, 8, 2 + r(6), 56, 33) + jamo(mix[0], 0, 41, 64, 63) + side(74, 104, 70) + jamo(e, 30 + r(10), 80, 88 + r(10), 80 + low, 1)
+                      : jamo(c, 6, 5 + r(8), 56, 46) + jamo(mix[0], 0, 55, 64, 88) + side(76, 106, 104);
   else {
     const i = v === 'ㅣ', g = PAIR[c] ? 20 : 0;     // 쌍자음은 자리를 넓게
     const L = (i ? 66 : 57) + g, R = (i ? 76 : 'ㅐㅒㅔㅖ'.includes(v) ? 104 : 95) + g;
